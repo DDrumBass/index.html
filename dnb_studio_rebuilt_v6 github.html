@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drum&amp;Bass by Masterwave AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@900&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+/* ── DAY/NIGHT TOGGLE ── */
+#dayNightToggle {
+  position:fixed; top:18px; left:20px; z-index:1000;
+  width:44px; height:44px; border-radius:50%;
+  border:1.5px solid rgba(255,255,255,0.15);
+  background:rgba(44,44,46,0.85); color:#f2f2f7;
+  font-size:20px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 2px 14px rgba(0,0,0,0.4);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  transition:all 0.25s; user-select:none;
+}
+#dayNightToggle:hover{transform:scale(1.1); box-shadow:0 4px 20px rgba(0,0,0,0.5);}
+
+/* ── NEWS WIDGET ── */
+.news-widget{position:fixed;top:18px;right:20px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:999;}
+.news-blink{font-size:10px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#007AFF;animation:newsBlinkAnim 1.1s ease-in-out infinite;text-shadow:0 0 10px rgba(10,132,255,0.8);cursor:default;user-select:none;}
+@keyframes newsBlinkAnim{0%,100%{opacity:1;text-shadow:0 0 12px rgba(10,132,255,0.9);}50%{opacity:0.15;text-shadow:0 0 2px rgba(10,132,255,0.2);}}
+
+/* ── YOUTUBE BUTTON ── */
+.youtube-btn{
+  display:flex; align-items:center; gap:7px;
+  padding:8px 14px; border-radius:22px;
+  border:1.5px solid rgba(255,255,255,0.15);
+  background:rgba(44,44,46,0.85); color:#f2f2f7;
+  font-size:12px; font-weight:700; letter-spacing:0.3px;
+  text-decoration:none; cursor:pointer;
+  box-shadow:0 2px 14px rgba(0,0,0,0.4);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  transition:all 0.25s; user-select:none;
+}
+.youtube-btn:hover{transform:scale(1.06); box-shadow:0 4px 20px rgba(0,0,0,0.5); border-color:rgba(255,0,0,0.45);}
+.youtube-btn svg{flex-shrink:0;}
+body.day-mode .youtube-btn{background:rgba(230,230,240,0.9);border-color:rgba(0,0,0,0.12);color:#1a1a1e;}
+
+body{background:#000;color:#f2f2f7;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;padding:40px 20px;min-height:100vh;}
+.container{max-width:1100px;margin:0 auto;}
+
+/* ── HEADER ── */
+.app-header{text-align:center;padding:28px 0 22px;position:relative;}
+.app-logo{width:84px;height:84px;border-radius:50%;margin:0 auto 14px;display:block;box-shadow:0 4px 22px rgba(10,132,255,0.35);}
+.app-super{font-size:9px;letter-spacing:7px;color:#8e8e93;text-transform:uppercase;margin-bottom:10px;}
+.app-title{font-family:'Barlow Condensed','Impact',sans-serif;font-size:clamp(42px,7vw,72px);font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:-1px;color:#f2f2f7;}
+.app-title .accent{color:#007AFF;}
+.app-sub{font-size:10px;color:#8e8e93;letter-spacing:3px;text-transform:uppercase;margin-top:9px;}
+
+/* ── CARD ── */
+.card{background:#1c1c1e;padding:24px;border-radius:16px;margin-bottom:20px;border:1px solid #2c2c2e;box-shadow:0 2px 12px rgba(0,0,0,0.4);}
+.card h2{font-size:18px;margin-bottom:20px;display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #2c2c2e;color:#f2f2f7;}
+.card h3{font-size:13px;color:#007AFF;margin:20px 0 12px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;}
+
+/* ── DROPDOWNS ── */
+.drum-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:16px;}
+.drum-region label{font-size:11px;font-weight:700;color:#8e8e93;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:6px;}
+.drum-region select{width:100%;background:#2c2c2e;border:1px solid #3a3a3c;border-radius:10px;color:#f2f2f7;padding:10px 12px;font-size:13px;cursor:pointer;outline:none;transition:border-color 0.2s;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23007AFF' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;}
+.drum-region select:hover,.drum-region select:focus{border-color:#007AFF;}
+.drum-region select option{background:#1c1c1e;color:#f2f2f7;}
+
+/* ── PROMPT BOX ── */
+.notes-box{width:100%;background:#111;border:1px solid #3a3a3c;border-radius:10px;color:#8e8e93;padding:10px 14px;font-size:13px;font-style:italic;min-height:56px;margin-bottom:10px;resize:vertical;outline:none;font-family:inherit;transition:border-color 0.2s;}
+.notes-box:focus{border-color:#007AFF;}
+.notes-box::placeholder{color:#48484a;}
+.prompt-wrap{position:relative;}
+.prompt-box{width:100%;background:#111;border:1.5px solid #007AFF;border-radius:10px;color:#f2f2f7;padding:12px 44px 12px 14px;font-size:14px;min-height:72px;resize:vertical;outline:none;font-family:'SF Mono',monospace;line-height:1.5;transition:border-color 0.2s;}
+.prompt-box:focus{border-color:#5856D6;box-shadow:0 0 0 2px rgba(88,86,214,0.2);}
+.copy-btn{position:absolute;top:10px;right:10px;background:#2c2c2e;border:1px solid #3a3a3c;border-radius:8px;color:#007AFF;cursor:pointer;font-size:16px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.copy-btn:hover{background:#007AFF;color:#fff;border-color:#007AFF;}
+.copy-btn.copied{background:#30d158;border-color:#30d158;color:#fff;}
+.clear-prompt-btn{margin-top:8px;background:#2c2c2e;border:1px solid #3a3a3c;border-radius:8px;color:#ff453a;font-size:12px;padding:6px 14px;cursor:pointer;font-weight:600;transition:all 0.2s;}
+.clear-prompt-btn:hover{background:#ff453a;color:#fff;border-color:#ff453a;}
+
+/* ── SLIDERS ── */
+.control-group{margin-bottom:16px;}
+.control-group:last-child{margin-bottom:0;}
+.control-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.control-header label{font-size:13px;font-weight:600;color:#ebebf0;}
+.control-header .value{font-size:12px;color:#007AFF;font-weight:700;min-width:90px;text-align:right;font-family:'SF Mono',monospace;}
+.slider-hint{font-size:11px;color:#636366;margin-top:4px;font-style:italic;}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:5px;background:#3a3a3c;border-radius:3px;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;background:#007AFF;border-radius:50%;cursor:pointer;box-shadow:0 0 8px rgba(10,132,255,0.4);transition:transform 0.1s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);}
+
+/* ── KNOBS ── */
+.knob-row{display:flex;justify-content:space-between;gap:8px;margin-bottom:14px;}
+.knob-item{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0;text-align:center;user-select:none;}
+.knob{--pct:50;--rot:0deg;width:52px;height:52px;border-radius:50%;position:relative;cursor:grab;touch-action:none;background:conic-gradient(from -135deg,#0a84ff calc(var(--pct)*2.7deg),#3a3a3c 0deg);box-shadow:0 0 0 1px #050506,0 2px 6px rgba(0,0,0,0.5);flex-shrink:0;}
+.knob:active{cursor:grabbing;}
+.knob:hover{box-shadow:0 0 0 1px #0a84ff,0 0 10px rgba(10,132,255,0.35);}
+.knob-face{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2c2c2e,#19191b 75%);box-shadow:inset 0 1px 2px rgba(255,255,255,0.06),inset 0 -2px 4px rgba(0,0,0,0.6);}
+.knob-pointer{position:absolute;width:3px;height:14px;left:50%;top:7px;background:#fff;border-radius:2px;transform-origin:50% 19px;transform:translateX(-50%) rotate(var(--rot));box-shadow:0 0 4px rgba(255,255,255,0.7);}
+.knob-label{font-size:9.5px;font-weight:700;color:#ebebf0;margin-top:7px;line-height:1.2;text-transform:uppercase;letter-spacing:0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.knob-val{font-size:10px;color:#007AFF;font-weight:700;font-family:'SF Mono',monospace;margin-top:2px;}
+.knob-hint{font-size:11px;color:#8e8e93;font-style:italic;margin:-2px 0 16px;min-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+body.day-mode .knob-label{color:#111;}
+body.day-mode .knob-hint{color:#5a5a64;}
+body.day-mode .knob-face{background:radial-gradient(circle at 35% 30%,#fff,#e2e2ea 75%);}
+@media (max-width:520px){
+  .knob-row{flex-wrap:wrap;row-gap:14px;}
+  .knob-item{flex:1 1 28%;min-width:72px;}
+}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;background:#007AFF;border-radius:50%;cursor:pointer;border:none;}
+
+/* ── TEMPO ── */
+.bpm-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.bpm-btn{padding:8px 10px;background:#2c2c2e;border:1px solid #3a3a3c;border-radius:10px;color:#f2f2f7;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;text-align:center;line-height:1.3;min-width:54px;}
+.bpm-btn:hover{border-color:#007AFF;background:#3a3a3c;}
+.bpm-btn.active{background:#007AFF;border-color:#007AFF;color:#fff;box-shadow:0 0 12px rgba(10,132,255,0.4);}
+.bpm-btn .bpm-val{font-size:16px;display:block;}
+.bpm-btn .bpm-label{font-size:9px;color:inherit;opacity:0.75;letter-spacing:0.5px;}
+.bpm-custom{display:flex;align-items:center;gap:10px;margin-top:10px;}
+.bpm-custom label{font-size:12px;color:#8e8e93;font-weight:700;text-transform:uppercase;letter-spacing:1px;white-space:nowrap;}
+.bpm-custom input[type=number]{width:80px;background:#2c2c2e;border:1px solid #3a3a3c;border-radius:8px;color:#f2f2f7;padding:8px 10px;font-size:14px;font-weight:700;outline:none;text-align:center;}
+.bpm-custom input[type=number]:focus{border-color:#007AFF;}
+.bpm-display{font-size:28px;font-weight:900;color:#007AFF;font-family:'Barlow Condensed',sans-serif;letter-spacing:-1px;}
+
+/* ── DRUM PADS ── */
+.drum-pads-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;}
+.drum-pad{padding:12px 10px;background:#1a1a2e;border:1.5px solid #2c2c2e;border-radius:12px;color:#f2f2f7;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.12s;text-align:center;line-height:1.3;user-select:none;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
+.drum-pad:hover{border-color:#007AFF;background:#1c2040;}
+.drum-pad:active,.drum-pad.hit{background:#007AFF;border-color:#007AFF;transform:scale(0.95);box-shadow:0 0 20px rgba(10,132,255,0.6);}
+.drum-pad.hit{animation:padHit 0.15s ease-out;}
+@keyframes padHit{0%{transform:scale(0.95);background:#007AFF;}100%{transform:scale(1);}}
+.drum-pad .pad-icon{font-size:22px;}
+.drum-pad .pad-label{font-size:10px;color:inherit;opacity:0.8;letter-spacing:0.3px;}
+
+/* ── MINI DAW / SEQUENCER ── */
+.daw-controls{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.daw-btn{padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;border:1.5px solid #3a3a3c;background:#2c2c2e;color:#f2f2f7;display:flex;align-items:center;gap:7px;}
+.daw-btn:hover{border-color:#007AFF;background:#3a3a3c;}
+.daw-btn.rec{border-color:#ff453a;color:#ff453a;}
+.daw-btn.rec:hover,.daw-btn.rec.active{background:#ff453a;color:#fff;border-color:#ff453a;box-shadow:0 0 15px rgba(255,69,58,0.4);}
+.daw-btn.play{border-color:#30d158;color:#30d158;}
+.daw-btn.play:hover,.daw-btn.play.active{background:#30d158;color:#fff;border-color:#30d158;box-shadow:0 0 15px rgba(48,209,88,0.4);}
+.daw-btn.stop{border-color:#ff9f0a;color:#ff9f0a;}
+.daw-btn.stop:hover{background:#ff9f0a;color:#fff;border-color:#ff9f0a;}
+.daw-btn.clear{border-color:#8e8e93;color:#8e8e93;}
+.daw-btn.clear:hover{background:#8e8e93;color:#fff;}
+.daw-btn.export{background:#007AFF;border-color:#007AFF;color:#fff;}
+.daw-btn.export:hover{background:#3395ff;}
+.daw-btn.send{background:#5856D6;border-color:#5856D6;color:#fff;}
+.daw-btn.send:hover{background:#7674e0;}
+.time-counter{font-size:22px;font-weight:900;font-family:'Barlow Condensed',sans-serif;color:#007AFF;letter-spacing:1px;min-width:80px;}
+
+/* ── TIMELINE / STEMS ── */
+.timeline{background:#111;border:1px solid #2c2c2e;border-radius:12px;overflow:hidden;min-height:160px;position:relative;}
+.timeline-header{display:flex;align-items:center;padding:8px 16px;background:#1c1c1e;border-bottom:1px solid #2c2c2e;gap:8px;}
+.timeline-header span{font-size:11px;color:#636366;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.stem-track{display:flex;align-items:center;border-bottom:1px solid #1c1c1e;height:36px;position:relative;overflow:hidden;}
+.stem-label{width:120px;flex-shrink:0;padding:0 12px;font-size:10px;font-weight:700;color:#8e8e93;text-transform:uppercase;letter-spacing:0.5px;border-right:1px solid #2c2c2e;height:100%;display:flex;align-items:center;background:#161618;}
+.stem-area{flex:1;height:100%;position:relative;cursor:pointer;}
+.stem-block{position:absolute;height:calc(100% - 6px);top:3px;border-radius:4px;display:flex;align-items:center;padding:0 8px;font-size:9px;font-weight:700;color:#fff;letter-spacing:0.5px;opacity:0.85;cursor:move;user-select:none;z-index:2;}
+.stem-block:hover{opacity:1;}
+
+/* ── STEP SEQUENCER GRID ── */
+.seq-length-group{display:flex;gap:4px;}
+.seq-length-btn{padding:5px 11px;background:#2c2c2e;border:1px solid #3a3a3c;border-radius:7px;color:#8e8e93;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.15s;}
+.seq-length-btn:hover{border-color:#007AFF;}
+.seq-length-btn.active{background:#007AFF;border-color:#007AFF;color:#fff;}
+.seq-grid-outer{overflow-x:auto;border:1px solid #2c2c2e;border-radius:12px;background:#111;-webkit-overflow-scrolling:touch;}
+.seq-grid-wrap{display:flex;flex-direction:column;min-width:max-content;}
+.seq-row{display:flex;align-items:center;border-bottom:1px solid #1c1c1e;}
+.seq-row:last-child{border-bottom:none;}
+.seq-header-row{background:#161618;position:sticky;top:0;z-index:3;}
+.seq-track-head{width:236px;flex-shrink:0;display:flex;align-items:center;gap:4px;padding:6px 8px;border-right:1px solid #2c2c2e;background:#161618;position:sticky;left:0;z-index:2;}
+.seq-head-label{font-size:9px;color:#636366;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.seq-color-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:#007AFF;box-shadow:0 0 6px currentColor;}
+.seq-sound-select{flex:1;min-width:0;background:#2c2c2e;border:1px solid #3a3a3c;border-radius:6px;color:#f2f2f7;font-size:10px;padding:5px 2px;outline:none;cursor:pointer;}
+.seq-mini-btn{width:21px;height:21px;flex-shrink:0;border-radius:5px;border:1px solid #3a3a3c;background:#2c2c2e;color:#8e8e93;font-size:10px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:all 0.15s;}
+.seq-mini-btn:hover{border-color:#007AFF;color:#007AFF;}
+.seq-mini-btn.seq-mute.active{background:#ff453a;border-color:#ff453a;color:#fff;}
+.seq-mini-btn.seq-solo.active{background:#ffd60a;border-color:#ffd60a;color:#000;}
+.seq-mini-btn.seq-remove:hover{background:#ff453a;border-color:#ff453a;color:#fff;}
+.seq-steps{display:flex;padding:5px 5px;gap:3px;}
+.seq-step-num{width:25px;flex-shrink:0;text-align:center;font-size:9px;color:#48484a;font-weight:700;}
+.seq-step-num.beat{color:#636366;}
+.seq-step-num.bar{color:#007AFF;}
+.seq-step{width:25px;height:25px;flex-shrink:0;border-radius:5px;border:1px solid #2c2c2e;background:#1a1a1e;cursor:pointer;padding:0;transition:transform 0.06s;}
+.seq-step:hover{border-color:#007AFF;}
+.seq-step.beat{box-shadow:inset 2px 0 0 #2c2c2e;}
+.seq-step.bar{box-shadow:inset 2px 0 0 #48484a;}
+.seq-step.active{box-shadow:0 0 9px rgba(10,132,255,0.55);border-color:transparent;}
+.seq-step.playhead{outline:2px solid #fff;outline-offset:1px;transform:scale(1.1);}
+.seq-empty-msg{padding:22px;text-align:center;font-size:12px;color:#636366;}
+
+/* ── DRUM SAMPLER ── */
+.sampler-select-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+.sampler-select-row select{flex:1;min-width:200px;background:#2c2c2e;border:1px solid #3a3a3c;border-radius:10px;color:#f2f2f7;padding:10px 12px;font-size:13px;cursor:pointer;outline:none;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23007AFF' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;}
+.sampler-select-row select:focus{border-color:#007AFF;}
+.sampler-status{font-size:11px;color:#636366;white-space:nowrap;}
+.sampler-keys-wrap{display:flex;flex-direction:column;gap:8px;}
+.sampler-row{display:flex;gap:6px;}
+.sampler-key{flex:1;min-width:0;padding:14px 4px 10px;border-radius:10px;border:1.5px solid #3a3a3c;background:#1a1a2e;color:#f2f2f7;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform 0.07s,background 0.07s,border-color 0.07s;user-select:none;}
+.sampler-row.lower .sampler-key{background:#15151f;}
+.sampler-key .sk-letter{font-size:15px;font-weight:900;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.5px;}
+.sampler-key .sk-note{font-size:9px;color:#8e8e93;font-weight:700;}
+.sampler-key:hover{border-color:#007AFF;}
+.sampler-key.active-key,.sampler-key:active{background:#007AFF;border-color:#007AFF;transform:scale(0.93);box-shadow:0 0 16px rgba(10,132,255,0.55);}
+.sampler-key.active-key .sk-note,.sampler-key:active .sk-note{color:#fff;}
+
+/* ── SAMPLER RECORDING ── */
+.daw-btn.rec.recording{background:#ff453a;color:#fff;border-color:#ff453a;box-shadow:0 0 15px rgba(255,69,58,0.5);animation:recPulse 1s infinite;}
+@keyframes recPulse{0%,100%{opacity:1;}50%{opacity:0.55;}}
+.sampler-rec-timeline{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;padding:10px;background:#1c1c1e;border-radius:10px;border:1px solid #2c2c2e;min-height:20px;}
+.sampler-rec-note-chip{font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px;background:#2c2c2e;border:1px solid #3a3a3c;color:#f2f2f7;white-space:nowrap;}
+body.day-mode .sampler-rec-timeline{background:#f5f5f8;border-color:#dcdce2;}
+body.day-mode .sampler-rec-note-chip{background:#ececf2;border-color:#c0c0cc;color:#111;}
+
+/* ── VIZ BAR ── */
+.viz-bar{height:6px;background:#2c2c2e;border-radius:3px;margin-top:12px;overflow:hidden;}
+.viz-fill{height:100%;background:linear-gradient(90deg,#007AFF,#5856D6,#AF52DE);width:0%;transition:width 0.05s linear;border-radius:3px;}
+
+/* ── TIP ── */
+.tip{background:#2c2c2e;border-left:3px solid #007AFF;padding:10px 14px;border-radius:0 8px 8px 0;font-size:12px;color:#8e8e93;margin-top:12px;line-height:1.5;}
+.tip strong{color:#007AFF;}
+
+/* ── DAY MODE ── */
+body.day-mode{background:#f0f0f5;color:#0a0a0a;}
+body.day-mode #dayNightToggle{background:rgba(230,230,240,0.9);border-color:rgba(0,0,0,0.12);color:#1a1a1e;}
+body.day-mode .app-title{color:#0a0a0a;}
+body.day-mode .app-super,.body.day-mode .app-sub{color:#4a4a55;}
+body.day-mode .card{background:#fff;border-color:#d8d8e0;box-shadow:0 2px 16px rgba(0,0,0,0.08);}
+body.day-mode .card h2{color:#0a0a0a;border-color:#d8d8e0;}
+body.day-mode .drum-region select{background:#f8f8fc;border-color:#c0c0cc;color:#0a0a0a;}
+body.day-mode .drum-region select:focus{border-color:#007AFF;}
+body.day-mode .notes-box,.body.day-mode .prompt-box{background:#f8f8fc;color:#0a0a0a;}
+body.day-mode .notes-box::placeholder{color:#aaa;}
+body.day-mode .prompt-box{background:#f8f8fc;color:#0a0a0a;}
+body.day-mode .bpm-btn{background:#ececf2;border-color:#c8c8d4;color:#111;}
+body.day-mode .bpm-btn:hover{background:#dcdce8;}
+body.day-mode .bpm-btn.active{background:#007AFF;color:#fff;}
+body.day-mode .drum-pad{background:#ececf5;border-color:#c8c8d4;color:#111;}
+body.day-mode .drum-pad:hover{border-color:#007AFF;background:#dcdcec;}
+body.day-mode .drum-pad:active,.body.day-mode .drum-pad.hit{background:#007AFF;color:#fff;}
+body.day-mode .daw-btn{background:#ececf2;border-color:#c0c0cc;color:#111;}
+body.day-mode .timeline{background:#f8f8fc;border-color:#d8d8e0;}
+body.day-mode .stem-label{background:#f0f0f5;color:#636366;}
+body.day-mode .tip{background:#eaeaf5;color:#333340;}
+body.day-mode .control-header label{color:#111;}
+body.day-mode .seq-grid-outer{background:#f8f8fc;border-color:#d8d8e0;}
+body.day-mode .seq-header-row,body.day-mode .seq-track-head{background:#eeeef5;border-color:#d8d8e0;}
+body.day-mode .seq-sound-select{background:#fff;border-color:#c0c0cc;color:#0a0a0a;}
+body.day-mode .seq-mini-btn{background:#ececf2;border-color:#c0c0cc;color:#444;}
+body.day-mode .seq-step{background:#e2e2ec;border-color:#cfcfdc;}
+body.day-mode .seq-step-num{color:#9a9aa2;}
+body.day-mode .seq-length-btn{background:#ececf2;border-color:#c0c0cc;color:#333;}
+body.day-mode .seq-length-btn.active{background:#007AFF;color:#fff;}
+body.day-mode .sampler-select-row select{background:#fff;border-color:#c0c0cc;color:#0a0a0a;}
+body.day-mode .sampler-status{color:#4a4a55;}
+body.day-mode .sampler-key{background:#ececf5;border-color:#c8c8d4;color:#111;}
+body.day-mode .sampler-row.lower .sampler-key{background:#dcdcec;}
+body.day-mode .sampler-key:hover{border-color:#007AFF;}
+body.day-mode .sampler-key.active-key,body.day-mode .sampler-key:active{background:#007AFF;border-color:#007AFF;color:#fff;}
+
+@media(max-width:600px){
+  body{padding:20px 12px;}
+  .drum-grid{grid-template-columns:1fr 1fr;}
+  .drum-pads-grid{grid-template-columns:repeat(3,1fr);}
+  .bpm-grid{gap:5px;}
+  .bpm-btn{min-width:44px;padding:6px 6px;}
+}
+</style>
+</head>
+<body>
+
+<!-- DAY/NIGHT -->
+<button id="dayNightToggle" title="Toggle day/night" onclick="toggleDayNight()">🌙</button>
+
+<!-- NEWS WIDGET -->
+<div class="news-widget">
+  <span class="news-blink">Check for news</span>
+  <a class="youtube-btn" href="https://youtube.com/@masterwaveai?si=S0yqDvkksuH4wjbB" target="_blank" rel="noopener noreferrer" title="masterwaveai on YouTube">
+    <svg width="18" height="13" viewBox="0 0 28 20" xmlns="http://www.w3.org/2000/svg">
+      <path d="M27.4 3.1c-.3-1.2-1.3-2.1-2.5-2.4C22.7 0 14 0 14 0S5.3 0 3.1.7C1.9 1 .9 1.9.6 3.1 0 5.4 0 10 0 10s0 4.6.6 6.9c.3 1.2 1.3 2.1 2.5 2.4C5.3 20 14 20 14 20s8.7 0 10.9-.7c1.2-.3 2.2-1.2 2.5-2.4.6-2.3.6-6.9.6-6.9s0-4.6-.6-6.9z" fill="#FF0000"/>
+      <path d="M11 14.3V5.7L18.5 10 11 14.3z" fill="#fff"/>
+    </svg>
+    masterwaveai
+  </a>
+</div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <img class="app-logo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAEsASwDASIAAhEBAxEB/8QAHQABAAAHAQEAAAAAAAAAAAAAAAECAwQFBggHCf/EAFIQAAEDAgMEAwoJCAgEBwEAAAEAAgMEBQYRIQcSMUETUWEIFCIyQlJxdYGRFSNDYnKhsbLBFiczNoKzw9EkJjQ3U2OS4URzovAXJTVFZGWDwv/EABwBAQABBQEBAAAAAAAAAAAAAAAHAQIDBAUGCP/EAEQRAAECAwQGBwQJAgQHAAAAAAEAAgMEEQUGITESQVFhcbETcoGRocHRFCIjMiQzNUJSYoLh8DSyBxWi0iVDY5LC4vH/2gAMAwEAAhEDEQA/APqmiIiIiIiIiIiIiIiIiIiIiIiIiIiIihmobwRFMil3k3kRTIpd4pvIimRS73Ym8iKZFDeCIiiiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKBOSIoqBOSlLlKX6IinLlKXLH1t5paE7sko6TlGzV3uCtRV3Sv8A7NSNpoz8pUnX3KtEWYL89OKoTXCCn/SzRx/ScArEYfnqP7ZcJpetkXgNVzBh630+raZjnedJ4R+tMEVs/E1A05NmMh/y2kqX8o43n4ukq5PREVmY4I4vEY1g+a0BVEqiwXw5MeFsrD+wnw85vj26saP+Xms6iVRYIYnpWj4xs8P04iriC/UM5yZVR59TjkfrWUIBGR1CtprZSVAIkpon+lgSqKZkrZBvNIcOsaqcPzWMkwxSA71O6Wlf1xPOXuVN1Fd6PWGpjrWDyJhuu94TBFmQ5TbywbL+2F4jroJKJ/W4ZtPoKykVQyZoexzXsPBzTmEoiuUVMOz4KYOVEUyIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIpHFEUSVI5ykklbG0uJDQNSSdFh33Cpu0hhtw3IgcnVThoPojmq02ory4XiChyD3F0rvFiYM3H2K1bSXK66zP7wpz8mzWRw7TyV9bbNBbs3gGWd3jTSauP8lkEqisqGz0lu1hiAfzkdq4+1XqgTkFgbzja1WSTopqnpKk8KeBvSSH2BVa1zzRoqsMWNDgN0orgBvWfUu8tJkxNiO7aUFritkB4TXB2b/TuD8Vbuw7cbjrc7/WTA8YqXKBno01Wz7PT53AePL1XONoaX1MMu35Dxx7gt4nuFNSjOaeKIfPeG/asVUY5sNKSJbtSNI5CUH7FrsWBbHGd59CKh/nVEjpD9ZWRgsVtpgBFb6WPLzYW/yV3RwRrJ7h6rH7ROOya1vaT5BV3bSsND/3aA+gn+Snj2jYblOQu9MD852SlFHTjhBEP/zb/JSvt1JIMn0sDh2xNP4KujA2HvHonSTv4m9x9VlaXEtqrcuguNLLn5szT+KyDZWvALSHA8wc1pdThCyVeZktVKT1tjDT7xkrP8hqOndvUFVXW1/I09S7L3HMKnRQTk4jiP3VwmZtvzMDuBI5jzXoQOaitBZ+Vdo1prlTXeIfJVsfRvy+k3T3q6g2jso3iO+W+ps7zp0rm9JCf22/irTLPpVhDuGfdmsrbQhjCMCzjl3io8VuUkbJWFr2h7TxDhmFh58OtieZbfM6jl80asPpCyNDcaa5QtmpZ46iJ2ofG4EK5WqQQaFdJrg4VaahYFt3moHiK5Q9DnoJ2axu/kstHM2Rgc1wc06gg5gqrJEyZhY9oew6FrhmCsJNaKi1vMttdvR55upHnQ/RPJKq5ZsOUwOaxduu0VeCBnHM3R8T9HNWRBSiKoigDmoqiIiIiIiIiIiIiIiIiIiIiIiKQlERzvYrarq46SF0srgxjdSSlXVx0sLpZXbjGjMlYyioZL1M2srWltO3WCnPP5zldkilhpZ8QuEtRvQUA1ZFnk6TtPYs9FEyCNscbQxjRkGtGQCmAyCklmbCxz3uDGtGZc45ABUzVCaZqcnJYHEGMaGxPbAS+rrn/o6OnG9I72ch2lYSuxPX4nmkpbCRT0TTuS3R4zB6xGOZ7eCuLPYKOyNcYGF879ZKmU70sh6y78FttghmMTPZ67FxXzsSOdGVy/Ecv0jXxy4qylgvmJTncak2iiPCjo3fGuHz38vQFkLXY6Cys3aOmZCTxfxe70uOpV+ivLyRQYDYsTJZjXabvedtOJ/bgKIiIsa20RERVARERFVERQJyV2SqAhOSke0SNLXAOadC0jMH2KJOaKqu3LXp8HQwTuqrPUSWWr4l1P8Ao3n50Z0PsyVxS45rrC9sGJKUNhJ3W3KlBdCfpDi1ZlQexsjHMe0PY4ZFrhmCFm6QPGjFGkPHv9arT9n6M6UudE7NR4jzFCs7S1kNZAyaCVs0Txm17DmCPSqy85dYq3DU7qzDjwxhO9La5XfEyfQPkH6ltGGcX0mJIntYHU1ZDpPSTDKSM9o6u1a0SX0RpwzVviOI/gW3Bm9J3RRhov8AA8D5Zq9ulmZXkTRuMFWzxJm8fQesK2oLpIJ+861vQ1beHmyDrCzQOatLna4rnBuSeC9urJG+Mw9YWqDRdFV2uzVQHNYS3V8sNQaGt0qW+I/lK3rHasu12aIqqKAOaiqIiIiIiIiIiIiIiIoEoig4qjLII2lznBrQMySpnHJYSuc+71wt8RIhbk6oeOQ832q4bUUKWJ2IKsVEoIoIXfFsPyjus9i2EaKWKJkEbY42hrGjINHIKE0rYY3Pe4Na0ZkngAqZoTTEqSsrIqGCSeeRsUMYLnPccgAtCnmqcfTb8hkpcPNPgRjwX1faepn2pPO/H1dvOzZh6nfkxnDvx45n5gPvWyBha0ANLWgZAAZABbzW9CPzcv35LzkSIZ80H1Q/1f8Arz4KSGGOmiZFExsUTButYwZADqAU6Isa3AA0UCIiIrkRERVARERFVERQJyVyqEJyUueaHVEVyIiIiIiIiLC33DguUsdbRzGhu0A+Kq2Dj8148pqzSAZ6AEnsWRj3MOk1WRITIrdF4wVvhLGDrpLJbbjEKO9QD4yDyZB57DzaVtQ4LRsR4e+F44p4ZDR3KmO/TVYGRY7qPW08wsng7Fbr7DNS1sQpbvSHcqafPnyc3raeSsjQmub0sPLWNn7ckl4z4bhAjGp1HbuO8eOazN2tbLnT7ufRzMO9HIOLSrS03F8/SU9QOjq4Tk9vX2jsWZWHvlA87ldSj+lQa5ee3mFpArprKNOinBzVhb61ldTMmjPguHA8usK9aUKKdERURERERERERFTc5TOOQVJ5yVRiisLxcO8aVz2jelcd1jetx4KtZbb8HUYa4708h35XdbisfRs+Fb2+d2tPSeAzqL+Z9n8lsCFFAnILRsUV8mJbqbDSyOZSRAPuE0Z1y5RA9Z59izeMcQOsNqJhb0ldO4Q00XnSHh7uKxdgs4sltbCXdLUPJknmPGSQ6krbgt0R0h7PXsXDnYhjv9lblm7hqb2693FeCbedsFfZbq/CeHZzbaejY1lVUU53ZC4jMRsPkgAjMjUk9mvhtFim8W+tbVU11roakHeErKl4dn2nPX2rL7WXl20zFOZzPwjMM/2lqWeSlyzpODClmANGIBO+q+P7ftacm7TivfEIDXENAJAaAaCmxdabENtzcbxMst7kZFf4x8XLkGtrGjiQOAeOY58RzC9iXztpqmaknjqIJXwzxuD2SRuLXNcNQQRwIXXOxHbTDj+iba7pIyHEMDMzybVtHF7R5w8pvtGnDyVs2MZeszLj3NY2ftyUyXLvh7e1tnWg74o+Vx+9uP5ufFesoiLx6mQBEREVURFAnJXZKtEJyUpOaZ5oiuREREREREREVneLxRYftdTcbjUx0lFTMMks8hya0D/vIDmVcGlxDWipKOc2G0vcaAZlUsQYgt+FbNVXS6VLKShpmb8kr/qAHMk6ADiVxbtS28X/AGg3KZlNV1FpsbXZQ0MEhYXNHlSObq5x6uA4DrVPbRtkrdqV5DIt+ksNK4960hOrjw6V/wA4jl5I06yvNC5TZdy7TJNgmZxtYhyB+7+/JfOl6r2xLTimUkXFsEZkYFx9Ng161tGEtp2JcEXGOrtd3qWbpzdTzSukhlHU5hORHo16iuxbBiH8v8KWjHFhj6C6xsIkps89/dOUsDuvIg7p9HWuDnFdldyO9x2TyAnhc6jLs8GNYr3yUCDLNnIbQHggHeCDgdq37izcxEmnSER5LC0kbiCKEbF73h2/U2JLTT19M7OOQatPFrubT2grKLzWmqPyJxa2UeBZru/dkHBsNRyd2B32r0kHMKE5iEIbgW/KcR6di+gZaKYjS1/zNwPr2rX3s+BLuANKOrOY6mSf7rNRuzVK7UDblQyQnRxGbHdThwKs7JXOq6MdJpNGdyQHiHBa4xwW4ss0qZU2ngqitVERERERFAnIIilcVjLzWmioZZBq/LdaOtx0CyDysNVN7/vlJTcY4QZ3j7quGGKqslZ6EW63xQ+XlvPPW48VeE5KK1/G95dZMP1MsOtTJlDA3re7QfbmqsaXuDRrWCNFbAhuiuyAqtfp5fymxXUXE+FRW4mmpRydJ5b/AGcFnzwVjY7U2y2mmo26mJvhO85x1cfac1frceQTQZDALiSzHMZpRPmdieJ9MguFNrJy2m4p9YzfeWpLbNrP952KfWU33lqZKmyTH0eH1RyXxdan9fMdd39xQlVaKvqLbWQVdJM+mqoHiSOWN2TmOB0IKtyc1AldDQDhQ5Lnsc5jg5poQuzNi22Wm2j27vKtdHT4hpmZzRDRs7R8owfa3l6F6gvnZa7tV2S5U1fQVD6Ssp3iSKaM5Oa4f98Oa7M2N7X6PabaTFNuUt+pmjvqlByDx/iM+aeY8k6dRUYW5YhkiZiAPhnP8v7L6Yube4WowSE6aRhkfxj/AHbdua9HRFAnJeQCliiE5KU6oTmiK5ERERERERERUqqqhoaaWoqJWQU8TC+SWRwa1jQMySTwAVaVwCqSGipUlwuFNaaGorayeOlpKdhklmldk1jRxJK4r247bKnabc+86F0lNhymfnBCdHTuHysg+63kO1Xe3nblNtGrnWq1PfDhqnfmPJdVvHCRw80eS32nXh484qaLs3c9kAnJsfEOQ/DvO/lxXz3e+9ZtFxs+Rd8IfMR947Orz4ISqZOaOKlJUkqM4cNCV2V3Ih/NPN60qPuxrjInJdl9yGfzTzetKj7sa8LfP7M/UPNShcVtLV/S7yXr19s8V+tNTQzHJszcg/mx3Frh6DkrvZ3f5bzY+hrNLlQvNLUt+e3yvaMiqi16KX8mtoNLUA7tHemd7yjkJ2DNp9o0UIAdLCdC1jEdmfeOQU+v+FEbF1HA9uXcea9HWAnb8G39rhpDWN16hIP5/is8DmFi8SUpntj5GfpYCJWEdnH6lyQukr6M5hVmnRWVDUipp4pW8HtDldtKqUU6IioiKVymUjuKIqUp0KxeHm98VNdWHhJJ0bD81qu7jN3vSzSeawn6kw9T972emaRq5u+fSdVccqIsitHxM/4WxpbKHxoaGM1so5bx8Fn4lbs85BaDh5/wjesQXM69JVd7Rn5kYy+0lbMuKaT9g54eq5FoHS6OD+I48BjzoFsCIoFAqrhPayfznYq9ZT/eWpE5ra9rX952KvWU33lqRKneSH0aH1RyXxJan2hMdd3MreNl2zh20ypvVBT1Ap66mou+aYv8RzxI1u67qBBIz5HIrT7rbKqyXGooK6nkpayneY5YZRk5jhyK9q7kf9dr16t/isXq+23YxT7R7ea+gaynxFTMyikOjaho+Tefuu5cOC4Ea2fYrTdLR/qzTHYaDwUgyd0v82u/Dn5MfGaXVH4gDzGrblsXGWav7Dfa7DV3pbnbal9LW0z9+OVnLrBHMEaEHiFbVtFPbquelqoX09TA8xywyDdcxw0II5FWxK9roMisocQe4hRq10SXiBzatc08CCF3Lsk2s0G0+y9I3dpbvTtAq6LPxT57Oth+rge3e+K+eWGsT3HCF6prraqg01bTuza7i1w5tcObSNCF2zss2oW7afYRV02VPcIQG1lEXZuhceY62HkfYdQojt2w3Wc7poIrCP8Ap3HdsPYvpy6F7GWzDEpNmkdo/wC4bRv2jtG7dERF5BSciIiIiIoOcGNLnENaBmSTkAOtVV2SlmmZTwvlle2KNjS5z3kBrQBmSSeAC482/bdn49qZLFZJXR4chf8AGSjQ1rweJ/yweA58TyCve6D29HF0s2G8PTkWON27VVTDl344eSP8sH/UezLPwYu61MF2Lt9Doz0433s2tOred+zZxygO+F7DNl1nWe74eTnD724btp18MxKpk5oTmvUNh+xOr2pXXvqsElLhulflUVDdHTOHyUZ6+t3kjtyUiTk3AkIDpiO6jR/KDeo4s+z49oR2y0u2rj/KncFa7M9jddjiy3jEFVv0dittLPKJQMnVMrI3ODGdgIG872DXh5mHZtaTxIC+imKrdS2bZte6Ghp46Sjp7TURRQRNyaxohdkAF852n4tv0QvNXdtaNbD5iK/BoIDRsGPida93eGwoNitloLMXEEuO01HgNSmJXZ3cg/3TTetKj7sa4uc5dn9x/rslm9aVH3Y1gvn9ljrDkV07kspan6T5L29a/jugkrcN1L4M++qQtq4COIew56ezNbAoOY17S1wza4ZEdnNQbDeYbw4alO8RnSMLTrWYsN0jvVloq6I5sqImyD2hXr2h7C0jMEZELSNk0zobFV2t5zfbKyWmAPm55t+oreVpzEMQormDIHw1LNBeYkNrjmtfw8TDFPSu8anlcz2cQs406LCgd7YkqWcGzxNkHpGhWYZwWHMLOqyKA4KKtVEVN3NVFScdCiLDYkeW2yVoOry1nvKzcMfQwsYODWhvuCwV/G+2kj5PqWD61sCuKqre4Tilop5jwjjc/wBwzWkYFiMWFaF7vHnDp3dpc4n+S2LHFR3rhG7SA5EUz8j6RksdYoRTWS3xAZblPGP+kLbh4QTvPIfuuHMHSnGjY0+JHor5QPBRUCVas9FwhtbP5z8Vesp/vLUScltu1s5bT8Vesp/vFahnmp+kRWWhdUcgviW1B9Pj9d3Mr3XuRjnja9erf4rF1WuVO5G/Xa9erf4rF1VnkAorvIKWk/gOQX0t/h/9hQ+s7mvH9uuxGPH1I672iNkWIoGat0aKxg4McfPHku9h5Zcf1MEtLPJBNG+GaNxY+ORu65rgciCORC+jxOa8U29bDG4zhlv9ihDb9G3OanbkBWtA/eAcD5XA8l1bvW77KRKTR9w5HZuO7lwXEvnc8TodaVnt+IPmaPvbx+bnxz5HzyWZwfjC54Hv9Pd7VP0NVEciHaslZzY8c2n/AH4hYaVjopHMe0se0lrmuGRBHEEciqfFS26EyMwseKtOpfP0GLElooiQiWuacCMwQu+tmu0i2bTMPtuNAeiqGZMqqN5zfTv6j1tPEO5jtzW2r58YFx1dNn2IYLtapd2RngywvPxc8fNjx1dvEHULuHZ9tAte0fD8V0tjyPInpnkdJTyc2O/A8CNVCtvWE+y4nSQ8YRyOzcfI619Q3TvTDtyF0Ec0jtGI/ENo8xq4LZkRF5JSKi5T7ofb38OOqMLYbqf/AC1pMddXRH+0HnGw+YOZ8rhw433dEbfO+O+cKYZqfitY7hcIneNyMMZHLk5w48BzXNZPsCli692/ln5xu9rTzPkO1QbfC9vSaVmWe7DJ7h/aPM9iEqm52foRzs1veyHZLcdq1/6CLepbTTOBra7d0jb5jet55DlxOnGUJmZgycF0eM6jQorkZGNOxmy8Buk52Su9i+xuu2rXol+/SWGlcO+6wDUnj0UfW8j/AEjU8ge4LLZqLDtqpbbbaZlHQ0zBHFBGMg1v4nmTxJ1VPDuHbfhOy0tptVM2koaZu5HE36yTzJOpJ4lZFfPtt21FtiNpHCGPlHmd5X07d6wINhy9BjEd8zvIbh45rBY8/UbEfqyq/cvXzca74tv0QvpHj39RcSerKr9y5fNhhzjb9EL3lxPqpji3kV42/LdKPA4HmFMSu0u49P5pJvWtR92NcVkrtPuPDnsjm9a1H3Y1176fZY6w81pXObo2lX8p8l7ih4ITkpVBCm+iw2DH95bQcSUnBtTFBWNHblun7F6CvOKF3e+1ikI0FRa3tPbuyZ/ivR1ScHvtdtaPDDyVsvg0t2E+qwd4b0V7tsvnh8Z+1ZSLULG4kG7JbZPNqAPesjCclpDJbSuG8FFSt4KZWqigeCpu4FVCqbuBVQiwl41q7aP/AJLVsC1+9ndnt7uTalq2BVdmqlaztKO7ge79sJH1hKMZUdOOQjZ90KbaLGZcFXgDj3u4+5UrdIJLdSPGodCw/wDSFuM+pHE8guJE/rXdUcyrhORRDwVizrg3a5/ehiv1lP8AeWok5Lbtrh/Ohiv1lP8AeWnk5r6FkW/RoXVbyC+JrU/r4/XdzK927kU/13vfq3+KxdVnVcp9yKf673v1b/GYuq+pRNef7TfwHIL6WuB9hQ+LuaIiLyqkZeDd0BsIGJGT4lw9T5XZjd+ro4x/agPLaP8AEA5eV6ePKLgQciMiNMupfSdc790LsHNyFTinDdN/SwDJX0ELf03XKwDyvObz4jXPOSrtXh6Etkpw+7k0nVuO7ZsUKXzuh0wdadnt97N7Rr/MN+0a881y8Stm2ebQ7ns1xBHdLa/eByZUUryejqI8/Fd1HmDxB9oOsO0HHPNSKWosvDmYRhRRVpzCgyWmI0pGbHgO0XNNQQvodgfG9r2g4egu9qm34ZPBkid+khk5seORH18QvD+6I2+95Cqwphqp/pJBir7hE79H1xRkeV5zhw4DXPLnzDGOr5gzv8Wa4y0ArYTBP0Z8Zp5jqcNcnDUZla+52ZJPvXhpC58GWnXR4ztKGMWj/dw8fBSxaN+5mfs5srBboRHCj3D/AMdldezIITp1AKm52aOdmtp2bbN7rtPxHHa7a3o425Pqqx4zjp4/Od1k8A3mfaVIEePClYTo0V1GtzKj6UlIs1FbBgt0nONAFcbK9l1z2p4hbQ0edPRRZPrK5zc2wM/F55N9vALurCWE7ZgiwUtntFOKajgGg4ue7m9x5uPElUcEYJtWz/D1PZ7RD0dPF4T5HavmefGkeebj9XAaBZ5QDb1uxLXjUbhCbkPM7+S+mbt3dhWJB0n4xXZnZuG7miIi8qvagLBY9/UXEnqyq/cvXzWafi2/RC+lOPv1ExJ6sqv3L1802u+Lb6ApguJ9VMcW8ioqvm3SjQOB5hTOcu1O46P5o5vWtR92NcTucu1u45OeyKb1rUfdjXXvp9ljrDkVp3TZS0P0nyXuaIgGagpTItek02o4ePXR1I+sL0lebgdJtWsjR8lb53n2uAXpCtnP+X1fMqyDm/j5BYXFGlLSHqqWfisjF+Kx2J9YqJnN1Sz8VkIfxWkMltK4aplK1TKxURUncCqqpu5oiwWI82UbJB8nMx/1rYAcxmsNfYemttS0cdzMezVZG2zCot9PIDnvRtP1K5yqrXEtL37YLjBln0lPI0D9krWsIVHfeF7VLxJp2A+kDI/Yt1laHsLSMwQQV5/gbOntlXQO8ahrJYMuze3h9RW3CxguGwhcWZGjNsdtaR3EH1WxqB4KKgTkEWdcF7XT+dHFfrKf7y1AlbbteP50cV+sp/vLUCcl9EyA+iwuq3kF8T2oPp8fru5le79yJ+u179W/xmLqzqXKPchfrvez/wDW/wAZi6uURXoFLTfwHIL6VuB9hQ+s7miIi8mpFRERVVy5n7ofYJuGqxXhqmzbrLcLfC3hzM0YHvc0ekc1zQXZjTgV9L1yt3ROwI2h1TirDVMe8CTJX0ETf0B5ysA8jrHk8eHCV7sXj+WRnHbmuPI+R7FBt8boAF1pWe3e9o/uHmO1c7F3uVNzs0c7P0cu1ZrBeC7rj/ENPZ7RB01TLq57tI4Wc3vPJo+vgNVKsWLDgMMSIaNGJKiWWlokd7YUJtXHAAK4wBgG67R8Rw2i1R5vd4c1Q8fF08eer3nq6hxJ0C7s2e7P7Vs2w5DaLXH4I8OeoeB0lRJlq9x+wcANArfZns0tWy/DjLZbm9LM/J9VWPGT6iTLxj1AcA3kO3MrbVAt4bffa0Xo4WEJuQ27z5DUvpW7F24djQuliisZwxOzcPM60REXj17wBEREVVgcfnLAeJfVdV+5evmi13xbPohfS3aB+oeJfVdV+5evmcw/Fs+iFMNwx8KY4t5FRne5tY0HgeYUxK7Y7jfXZDN62qPuxriQldt9xsM9kM3rWo+7GuxfT7LHWHIrVuwyk9+k+S90AzUSckzyGSgoIUsrAWEd+bVq1+WYo7ZHH6C95d9i9HXn2zNvf15xXdeLZq0U0Z62xNDftzXoKxzp+Lo7AB4Y+Ktg/LXaSsJiA79da4uuUvPsCyUAWKrj0+JIGcRDCXH0k5LLRaZLUGS2FWaplK3gplYqIpHDVTqVwRFaVDA9rmngRkVZ4XlPwcYHHwoJHRke3MLIStzBWKtzu87/AFEJ0bUsEjfpDirziKqqzpGa0IMFo2g3KnIyjuMDKqPqL2+C76slvy0raRCaKO3XyMZut04MmXOJ3gv+3NbEqffLPxCnp4rlWg2kIRh9w17Mj4ErKE5KU6qDXiRoc1wc1wzBHMKJ0CvV/BcFbXjltRxX6zn+8tPW3bXTntSxX6yn+8tPJzX0dZ4+iwuq3kF8U2oPp8fru5le89yCc8b3v1b/ABmLq5codyAf673z1b/GYur1D96hS1H8G8gvpO4I/wCBw+LuaIiLyKkZEREVUUCAQQdQdCCoqUnNVVaLzO/dzjgDEFe+slszqSZ7t54oKh0DHH6I0HsAW24QwJYcB0DqOw2yG3wvIMjmZufIRwL3nMu9pWeUVvRJ6ajQxBiRXFo1EkjuXPg2bJS8UxoMFrXnWAAVBERaS6QRERFciE5ITksDi/G1lwLazcL1XR0cOoY0+FJKfNY0auPo9uSyQ4b4rgxgqTqCo57YbS55oApdoB/qHiX1XVfuXr5mMPxbPQPsXSW1DunLxiqir7dY6dtmtU0T4nvkAfUSsLSCCeDAQeAzPaubM8hkOCnO6NmTFnQIpmBQvIw1ilc1GFvzcGejM6HENBxQldsdxlVwO2U1NM2aN1Qy6TvdCHjfa0tjyJbxAOR1XEpOS2DC90q7O6Osoamajq4pCWTwPLHtOnAhdu37NNqyfs4domoNeFVrWTH9ijiLSuFF9NFY3y5ss1mra95ybTwuk9oGn15LxrufdvU+PJvyev26b3HEZIKtjQ0VTG+MHAaB4GumhGfAhek40Yb1WWbDkZJdcKkSTgcoI/Cd7zkFAceQiyUz7PMilMTspnUdilGHMMjwukh6+a2fZjZ32fBNtilGVRKzvibPjvvO8ftW1FQjYI42taMmgZABULjVCioZ5z5DSR6eX1rz0WIYsR0Q6zVbzW6LQ0LD293fV1uNTxG+ImnsaFm2DRYmxUxgt8Id47hvu9J1WXaNFacAr1UHBRRFYqIoHgooiKi8ZhYO9tdTiCsYPDpnhx7WnQhZ5w4q0qomysc1wza4ZEdivbiKKqvIpGyxtew5tcAQexUbjQx3OhqKWZu9FMwscOsEZLHYbnMcc1BKc5aZ2Tc+bDwKzStBINQrHNDgWnIrzvBtRLDSVFoqiTWWyToHE8XR+Q72jT2LYTwWFxxTGwXalxJC0mEAU1e1o4xE6P8AS0rMNe2SMOYQ5rhmHDgR1rpxKPpFbk7nr/mxcSXrDrLuzb4jUfI7wuCdr+u1LFnZc5/vLT1t+1/+9PFnrOf7y08lfSNnt+iQeq3kF8b2n/Xx+u7mV7z3IB/rxe/Vv8Vi6wXJ3cf644vgGpNs/jMXU1bd6C2j+mV1NSf8+drPtIUNXraTazwNjeQX0hcN7WWDDLjQVdzV2ixDMYWCV4Yy+W17joAKyPP7VlYZWVEYfE9srPOjcHD3heQcxzPmFFIbIsOJ8jgeBUyJmpSc1RZgEJzUERFciIiKqIiIqohOQReD7ce6Fjwx09hwzOya8asqK5uTmUnW1vJ0n1N7Tw35KRj2hGEGA2pPcBtK1JqahScMxYpw5rY9r+3a27NopKCjEdyxC5ulLvfF0+fB0pHDsaNT2DVcg4nxXdcY3aW53itkrat/lP0DG+a1vBrR1BY6oqJKqaSaaR8ssji98kji5znHiSTxJ61uezDZFetqNxLKNvelshdu1NxlaTHH81o8t/YOHMhTNI2bJWBLmNFI0tbjyHoMSo5mJyZtaKGNGGpo81o4pZ61ssNNDJUSdG9+5E0uduhpLjkOQAJJ5LUd7MDJfQz/AMM7Ds12YYmpbPSgTPtNUJq2XJ0856F/jO5D5oyAXzva7KNv0R9i6thWuy1jGMNtGtIArma17lbPWa6S6MPNSa9imLl6HhPZhiO+4HbiK1W6W6UPfUtNIykaXyxOaGnMsGpB3hqM+3JeckruLuLz+Z6Y8/hap+7Gsl47Qi2XJiYhAE6QFDrBBW3Zco2ZjaD9hWn9zTsev9Bi+LFF5oZrTRUcUggjqmmOSZ7mlue6dQ0Ak5nLPTJdFbOqc4hv11xQ8Z07j3lQZ/4TD4Th9JytcbV1RUNpbBb3kXO7O6Lebxih+UkPs0HpXoVltUFjtVLQUrNynp4xGwdgUF2tacWeJmIoo54oANTR6nzXv5aWbLgQ2ZDHtV6FhMRP76mpKBp/SO6STsaFmnvDGlzjk0DMk8lr1rJr6qouDgcpTuRA8mBeWAqV0Vl4GZa5K5aFTjbkFVaMgquKKZERWoiIiIpXBUZG5qudVI4EhVGCLAXMPt9VDcYxn0fgStHlMP8AJbBFI2aNr2HeY4ZgjmFaVEIe1zXNBa4ZEHmFjrLUm3VTrbMTuHwqdx5jm1XOGtVWYrKSKtpZYJmCSKVpa9p4EHivPrE+XDd0kw3WPLmsBkt8zvlIvM+k37F6QtexnhyLEFrI6UUtXTnpqeq4GJ4559XWtiXiBpMN/wAp8Dt/mpc2bgudSNC+ZviNY9N64E2xAs2qYsBBB+Epjr2uzWmk5L0LbJdqLFWM6m5W+LKocxrK5zHAxzTN8EyR/NIA9JGYXn4gle7IRuJ6sl9N2Y4+xwtMUIaBTgKL4xtaGBaEYsOkC4kEbysvhe83Czz1RoK2eiM0XRyOp5CwvbvA7pI1yzAVxM8zvL5XGV51LnneJ9pWc2f7LMRYzLhaaB00ZOUlXKdyCPsLzxPYMyvaLP3J29G113xCWv5x0NPmB+086+5ceetezpKK7pXjS10FT20816iybAtW0YLehhks1VNB2V8lzs5rfNHuV3bb3cLJM2a311TQSt1D6aZ0Z+orpKfuT7E6MiK+XON/JzmROHuyC03EXcrX6hY+Sz3KkuzRwhlBp5D6M82n3haMO8VlTPuOfTrA09F6F11LYlPiCHWn4SK+BqsdhPum8T2NzIrs2K/Uo0PSgRzgdj2jI+0Fe+4D2v4b2gtbHQVfe9wyzdQVeTJh9Hk8fRJXGd/w5dML1ppLtb6i31I4Rzsy3h1tPBw7RmsY2R0b2va5zHtO81zTkQesHksE5dyz7QZ0kv7hORbkezLuoutZ15LSs5/RTFXgZh2Y7c++q+iiLkjA/dM4hw0yKlvEYxBRNAAfK7cqGjsf5X7Q9q9pw93R2B77G3prk+zznjFcIiwD9tubT71HM7YFoSTsYZcNrcf3HaFKkjb8hOtFH6LtjsPHIr05FgafH2GKuMPhxFapGHmK2P8AmrK67WMG2WMvq8TWxuXkx1AlcfYzMriCWjuOi1hJ4FdwzMADSLxTiFtaoV9wprXRy1dZURUtLC3ekmmeGMYOsk6BeHYt7rOyW9j4sPW6ou0/ATVIMEI7cvGPuC57x1tOxFtDqekvNe6WBrt6OjiG5BH6GDie05ntXqbPuvOzZBjDo278+wetFwZu35WAKQTpu3Zd/ovWdsPdMSXVk1nwhJJT0bs2TXXLdklHMRDi0fOOp5ZLnoklCdfqXvWx3uaqm/ugu+LYZKK16PitxzZNUdRfzYzs8Y9ikkCz7tytcvFzj58huXjwJu2I9TifAD+dpWtbFdhtZtKqm3GvElFhuJ+T5ho+qI4sj7Ot3LgNeHYtotFFYLZT2620sdHQ07dyKCFuTWj/AL58Sq9JSQUFLDTUsMdPTQsDI4omhrWNHAADgFVUSWra8e1YunEwaMm6h6nepEkLPhSLKNxccz/NSwOPmGTAmJWtBLja6oADmehevmCw/Fs+iPsX1akjbLG5j2h7HAtc13Ag6EFcF7Ze5rxHgS+VdRZbZVXnDcjzJTz0kZlfA0n9HI0agjgHZZEZc8wvZXJtCXlnxZeM4NLqEVwBpXDjiuZbUq+LoRGioFarxgldtdyJcoLHsKrK+td0VNFc6p5d1jdjGQ6yTouWcH7F8ZY4r2QUFiq6eHP42troXQU8DebnvcBoBrkMyu2Nj2zmmfZbPa6fekwpZMzE+Ru6blVZkvncPN3ich6F3L4z8q+UEvpgnSBNMaAA4cSch26lgsmXiMiGJTVRb7s5sNTNLUYmusfR3G4ACKF3/DwDxWek8St8UAA0ZAZBUK6sjoKWSeU5MaOHX2KCI0Uxnl5/+DUF7JrdEUWMxFVOl6K3QnKWo8cjyWcyrukgbDGxjBkxgyAWOtMEkr5K2oH9In1y8xvILMxtyVowCvVRo4KcaKDQpljVEREREREREUpCmREVB7cwVi7pbu/IcmncmYd6OQcWlZhzVRkZmrwdRRWtnuproHMlG5VxeDKz8R2LnfumtrlS2smwbbHugiY1puEzTkZN4AiIdmRBd15gdefvVyopWytq6XJtVHy5Pb5pXPG2vY7ecU4jqMTYdpTcWVYb33RMcBNDKGhpIBI3mkAcNeK9Nd0SjbQa6cIAAwrlpaq+PavE3wE+6y3NkASSQHUz0ca08K01VXPU8ZcN8ENeOBK9k2JbGafFc7rhiIuigh3XstTs2STA6h7+YYezU9g47PsV7nOvdd47xi+hFNTU5D6e3TEOdK8cHSAZgNHm8zx04+9YqwbHfDFWUkpt92px8TVxj/pcObexeztu8sMEyco/i8atw8yMtSju7dz4paJ+eh5HBhwrvPkDnrSkpIKCljp6aGOnp4m7scUTQ1rR1ADQKqtetWJpI60Wq9wi33YaNB/RVA86N34cVnyVG72OYfe1+PbrU0QXsiN9zVqypupqQnNQRFjWwsffcP23E1ufQ3Wihr6R/GKduYB6weIPaMiuedoPcs1VO6WswlUd9Q8fg6reBI3sZJwd6HZHtK6WRdaQtSas12lLvoNmo9n8K5M/ZMpaTaR2Y7RmO1fPK9WS44drXUl0oai31LTl0VTGWH2Z8fSFjydV9ErrZ6C+UhpbjRU9fTHQxVMTZG+4jRecXruasCXdznR2+otjzrnQ1Lmt/wBLt4KQpW+UBwpNQyDtGI8aea8LHuhFhmsvEBG/A/zuXGDg0nVoJ7Qpc8uAA9C6tl7kXDbnEsvd2Y3PgRE7/wDlXNB3JuEaZ+9U112rRnnumZkY/wCluf1rqG9lmgVBcexYGXan60IHeuR3uyGpyHWVuuCdjGLMfPY+gtr6ahcda6tBihA6wSM3fsgrr3DmyDBuFXtkt+H6Rs7eE9Q0zSD9p+eXsyW5AZ5dmi4E5fFxBbKQ6b3eg9V6KVuyGmsw+u4ep9F5Zsx7nrD+z98VdUj4avTNRVVDAI4j/ls1A+kcz6F6mVEnJSqPpmajTkQxZhxc7f8AzBeygQIUszo4TaBERFrLYRSveImukc8Ma0El5OQaOZz5K1ut2o7JRSVddUMpqdnF7zxPUBzPYFr9FZbltLkZNXxy2rDIO8ykPgzVnUX+az5qythgt03mjRr8htP8KoXUwGapxx1W1SsNPA+SDCsL8p6nMh1cR5DOpnWea9Qo6KGgpYqenjbDDE0MYxgyDQOACjR0cNDTRwU8TYYY2hrI2DINA5BV1ox4/S0a0UaMh5ner2t0cTmoOcGgkkADUkrW3yHEFcH/APAQO8AH5R3X6FPcax96qHUdM4ilYcpph5XzQsjTU7YY2sY0NY0ZABYGjWVeqsUeSuGhQa3IKoBkqE1RBoooitRERERERERERERQIzUhaqigRmiK2ljz9KxFZRTQVHflEQ2oHjMPiyDqPas64aaqjJHmsgNcCipWu7Q3OI7oMcrNHxO8ZpV+sBXWwyyieCQ09U3xZG8+wqtb79vSCmrW97VXAE+K/wBBVpFEVW/4coMS0Tqavp2zR8Wng5p62nkVpNRTX7BB+ObLf7K3hKwZ1MDe0eWB716UoEArYhTDoY0CKt2Hy2LTiyzYh02nRdtHntWl2e+0F+g6WhqWTtHjNGjmdjmnUK/Ul/2eWy9VHfkXSWy5DhWUTujf7ctD7VgZYcV4aJFRTMxHRt+WpsoqgDtadHexbgEKL9W6h2HDxyPhwWHTiwsIrajaPTMeK2FFgKHHNnrZRBJUGgquBp65pheD1a6H2FZ5rg9oc0hzTwcDmD7Va+G9mDhRZmRGRPlNVFM0zUpOasWUBCc0RRAVVcgGaiTkhOSl49qIiKyud7t9mjL6+tgpGj/FkAPu4rBtxnU3lxjw7Zqq6uOnfMregpx27ztT7AszYT3ioGG3Id6sL2jAlbQSACToBqc+S1itxs2pq3W/D9K6+XEaO6I5QRHrfJw9gV3T7ObliEiTFF1MkHH4NoM4ofQ53jOW8WqzUVkpGUtDSxUsDOEcTA0Kx0SDC/OfDvzPZ3q73nblqFh2cPlrY7riWpF2uTNYoQMqem7GM5ntK3sANGQ0CiretroLfCZZ5Axg6+J7AOa0IsZ8Y1efQcAsjWhuSrucGgknIDUkrXq24SXqR1NRuLKUHKWoHldjVJLJU393hh1LQcRHn4cnp6gspTUzYY2sjaGMGgACsDdZV6ko6NlNC2ONu6xvJXzG5BGMAyVQBHFEaFMiKxUREREREREREREREREREREUCM1I5qqKBGaIrd8YOqsq2giq4zHKwPbyz4j0LJluqkczMK8O2osFFNX2XQZ11IPJJ+MYOzrWXoLtTXJmcEgLhxYdHD0hHxLG1logqXB+RimHCWM7rgqltclVZ5QLQeK19lXc7do4NuEI5+LJ/urylxJRVDtyR5ppfMmG6ffwVhBGaoq1zsVvvMJirqKCrYeUrA5atNsntkLy+11VfZnnlSVDgz/Scwt2a9rwC0hwPMcFMs0OPFhCjHEDw7lhfBhvxc1efuwbiqiP9FxJDVs5Nr6QE+9uSpOoccQad62WrA5tlkjJ+1eios4nH/eaD2U5UWP2cD5SR2+q83L8asORw9b3fRrj/JTBuOJR4NmtUHbJWOd9gXoyK72v/pt8fVXdCfxnw9F52LDjes0krrPQA/4UD5SP9RyVVmzW4Vn/AKpiq41DDxipA2naf9IzW/orTORfu0HADnmq9C3Xj2rVbPszw5ZpBLFbY56gfL1JMrz25uzW0MjbG0Na0NaOAHBTK2qrjTULc552R9jjr7lqviviGsRxPFZWta3BoVxwUHvbG0ucQ1o4knIBYSTEclSd2gpXzf5svgs/3VubbPXuDrhUGYcehZ4LB/NWhpKuV1VYh6V5ht0ffUo0MnCNvt5qhT2p0swqK2Q1NRyz8VvoCyEFMyJgZGwMYOQGSuWRZK6gaqqmyLrVdrMlMGqYNyVpNUQDmpkRWqiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKUhTIiKm5qkdHmOGarKBaq1RWr4c1bVFFHUNLZYmyD5wzWSLdFKWBXh21VqsB8CNgdvUs81I7qjdp7lOH3im8WphqW9UrN0+8LMmLNSGBPdKLGNvNyi/SW5snbFL/ADU4xK5v6S3VTfQ0FXxgPpUOgI6k0Qis/wAqYOdLVj/8v91D8qGHxKKrcf8Al/7q96IhOhJTRG1KKxOIKqQfFWuY9r3BqkNwvEw8GGnpwebnFxCyIgPUphClAmCxDqKuqv7TcJN08WQjcCqU1kpYHbwhD3+fJ4R+tZUQqo2MBVq0IrZsPDRVmxZclVDR1KbdVpcqKmGZKcNUwCirEUAMlFEREREREREREREREREREREREREREREREREREREREREREUMgooiKUtzUN1ToiKTd7FDc6wqiIip7o6k3B1KoiIpA3sTdU6Iil3VHdCiiIoZZKKIiIiIiIiIiIiIiIiIiIiIiIiIiL//Z" alt="Masterwave AI logo">
+    <div class="app-super">Masterwave AI · Drum &amp; Bass</div>
+    <div class="app-title">Drum<span class="accent">&amp;Bass</span></div>
+    <div class="app-sub">World Drums · Bass Engine · Prompt Generator · Studio</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       1. DRUM PROMPT — WORLD DRUMS SELECTOR
+  ════════════════════════════════════════════ -->
+  <div class="card">
+    <h2>🥁 World Drum Prompt Generator</h2>
+
+    <div class="drum-grid">
+
+      <!-- AFRICA -->
+      <div class="drum-region">
+        <label>🌍 Africa</label>
+        <select onchange="addDrumToPrompt(this)">
+          <option value="">— Select Drum —</option>
+          <optgroup label="West Africa">
+            <option>Djembe</option>
+            <option>Dundun (Doundoun)</option>
+            <option>Kpanlogo</option>
+            <option>Bougarabou</option>
+            <option>Atumpan</option>
+            <option>Fontomfrom</option>
+            <option>Slit Drum (Ekwe)</option>
+            <option>Sabar</option>
+            <option>Tama (Talking Drum)</option>
+            <option>Gbèdu</option>
+          </optgroup>
+          <optgroup label="East Africa">
+            <option>Engalabi</option>
+            <option>Empuunyi</option>
+            <option>Ntambi</option>
+            <option>Mazhar</option>
+          </optgroup>
+          <optgroup label="North Africa">
+            <option>Tabla Masriya</option>
+            <option>Darbuka</option>
+            <option>Duff (Riq)</option>
+            <option>Bendïr</option>
+            <option>Tbilat</option>
+          </optgroup>
+          <optgroup label="Central Africa">
+            <option>Mukupela</option>
+            <option>Ngoma</option>
+            <option>Libumba</option>
+          </optgroup>
+          <optgroup label="Southern Africa">
+            <option>Ngoma (Zulu)</option>
+            <option>Umakhweyana (Bow)</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- MIDDLE EAST -->
+      <div class="drum-region">
+        <label>🕌 Middle East</label>
+        <select onchange="addDrumToPrompt(this)">
+          <option value="">— Select Drum —</option>
+          <optgroup label="Arabic">
+            <option>Darbuka (Doumbek)</option>
+            <option>Riq (Tambourine)</option>
+            <option>Tabl Baladi</option>
+            <option>Naqqara</option>
+            <option>Duff</option>
+            <option>Zir</option>
+          </optgroup>
+          <optgroup label="Persian/Iranian">
+            <option>Tombak (Zarb)</option>
+            <option>Daf</option>
+            <option>Tanbur Frame Drum</option>
+          </optgroup>
+          <optgroup label="Turkish">
+            <option>Davul</option>
+            <option>Bendir</option>
+            <option>Kudüm</option>
+            <option>Nagara</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- SOUTH ASIA -->
+      <div class="drum-region">
+        <label>🇮🇳 South Asia</label>
+        <select onchange="addDrumToPrompt(this)">
+          <option value="">— Select Drum —</option>
+          <optgroup label="India">
+            <option>Tabla</option>
+            <option>Mridangam</option>
+            <option>Dhol</option>
+            <option>Pakhawaj</option>
+            <option>Dholak</option>
+            <option>Kanjira</option>
+            <option>Ghatam</option>
+            <option>Nagara</option>
+            <option>Uduku</option>
+            <option>Chenda</option>
+            <option>Thavil</option>
+            <option>Madal</option>
+          </optgroup>
+          <optgroup label="Sri Lanka">
+            <option>Yak Bera</option>
+            <option>Geta Bera</option>
+          </optgroup>
+          <optgroup label="Nepal / Tibet">
+            <option>Damaru</option>
+            <option>Dhyangro</option>
+            <option>Madal (Nepali)</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- EAST ASIA -->
+      <div class="drum-region">
+        <label>🏯 East Asia</label>
+        <select onchange="addDrumToPrompt(this)">
+          <option value="">— Select Drum —</option>
+          <optgroup label="Japan">
+            <option>Taiko (O-Daiko)</option>
+            <option>Nagado-Daiko</option>
+            <option>Shimedaiko</option>
+            <option>Okedo-Daiko</option>
+            <option>Tsuzumi</option>
+            <option>Ko-Tsuzumi</option>
+            <option>O-Tsuzumi</option>
+          </optgroup>
+          <optgroup label="China">
+            <option>Gu (Chinese Drum)</option>
+            <option>Tanggu</option>
+            <option>Paigu</option>
+            <option>Ban Gu</option>
+            <option>Pogu</option>
+          </optgroup>
+          <optgroup label="Korea">
+            <option>Janggu</option>
+            <option>Buk</option>
+            <option>Changgo</option>
+            <option>Sogo</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- SOUTHEAST ASIA -->
+      <div class="drum-region">
+        <label>🌺 Southeast Asia</label>
+        <select onchange="addDrumToPrompt(this)">
+          <option value="">— Select Drum —</option>
+          <optgroup label="Indonesia">
+            <option>Kendang</option>
+            <option>Bedug</option>
+            <option>Gendang Beleq</option>
+            <option>Rebana</option>
+          </optgroup>
+          <optgroup label="Philippines">
+            <option>Kulintang Gong</option>
+            <option>Dabakan</option>
+            <option>Agung</option>
+          </optgroup>
+          <optgroup label="Thailand / Malaysia">
+            <option>Klong Yao</option>
+            <option>Klong That</option>
+            <option>Rebana (Malaysia)</option>
+            <option>Gendang</option>
+          </optgroup>
+          <optgroup label="Vietnam">
+            <option>Trong Com</option>
+            <option>Trong Chau</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- EUROPE -->
+      <div class="drum-region">
+        <label>🏰 Europe</label>
+        <select onchange="addDrumToPrompt(this)">
+          <option value="">— Select Drum —</option>
+          <optgroup label="Celtic / British Isles">
+            <option>Bodhrán</option>
+            <option>Lambeg Drum</option>
+            <option>Frame Drum (Irish)</option>
+          </optgroup>
+          <optgroup label="Iberian">
+            <option>Pandeiro (Portuguese)</option>
+            <option>Bombo Leguero</option>
+            <option>Zabumba</option>
+          </optgroup>
+          <optgroup label="Balkan">
+            <option>Tapan</option>
+            <option>Tarabuka</option>
+            <option>Goc</option>
+          </optgroup>
+          <optgroup label="Classical / Orchestral">
+            <option>Snare Drum</option>
+            <option>Bass Drum</option>
+            <option>Timpani</option>
+            <option>Tenor Drum</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- LATIN AMERICA -->
+      <div class="drum-region">
+        <label>💃 Latin America</label>
+        <select onchange="addDrumToPrompt(this)">
+          <option value="">— Select Drum —</option>
+          <optgroup label="Caribbean">
+            <option>Conga</option>
+            <option>Bongos</option>
+            <option>Timbales</option>
+            <option>Batá Drum</option>
+            <option>Cajón Cubano</option>
+          </optgroup>
+          <optgroup label="Brazil">
+            <option>Surdo</option>
+            <option>Repinique</option>
+            <option>Caixa (Brazilian Snare)</option>
+            <option>Cuíca</option>
+            <option>Tamborim</option>
+            <option>Pandeiro</option>
+            <option>Atabaque</option>
+          </optgroup>
+          <optgroup label="Andean">
+            <option>Bombo Andino</option>
+            <option>Caja Drum</option>
+          </optgroup>
+          <optgroup label="Central America">
+            <option>Marimba Bass Drum</option>
+            <option>Quinto</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- NORTH AMERICA -->
+      <div class="drum-region">
+        <label>🦅 North America</label>
+        <select onchange="addDrumToPrompt(this)">
+          <option value="">— Select Drum —</option>
+          <optgroup label="Indigenous">
+            <option>Powwow Drum</option>
+            <option>Hand Drum</option>
+            <option>Water Drum</option>
+            <option>Log Drum (Slit)</option>
+          </optgroup>
+          <optgroup label="Modern / Western">
+            <option>Standard Rock Kit</option>
+            <option>Jazz Drum Set</option>
+            <option>808 Electronic Kit</option>
+            <option>Marching Snare</option>
+            <option>Steel Pan</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- OCEANIA -->
+      <div class="drum-region">
+        <label>🌊 Oceania</label>
+        <select onchange="addDrumToPrompt(this)">
+          <option value="">— Select Drum —</option>
+          <optgroup label="Aboriginal">
+            <option>Didgeridoo Rhythm</option>
+            <option>Bilma Clap Sticks</option>
+          </optgroup>
+          <optgroup label="Pacific Islands">
+            <option>Pate (Slit Drum)</option>
+            <option>Lali</option>
+            <option>Haka Log Drum</option>
+            <option>Toere</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- ELECTRONIC / D&B -->
+      <div class="drum-region">
+        <label>⚡ Electronic / D&B</label>
+        <select onchange="addDrumToPrompt(this)">
+          <option value="">— Select Drum —</option>
+          <optgroup label="Drum &amp; Bass">
+            <option>Amen Break Loop</option>
+            <option>Think Break Loop</option>
+            <option>Apache Break</option>
+            <option>Funky Drummer Break</option>
+            <option>D&B Sub Drop</option>
+          </optgroup>
+          <optgroup label="Electronic Kits">
+            <option>TR-808 Drum Machine</option>
+            <option>TR-909 Drum Machine</option>
+            <option>LinnDrum</option>
+            <option>SP-1200 Chopped Break</option>
+            <option>MPC3000 Swing Kit</option>
+          </optgroup>
+          <optgroup label="Subgenres">
+            <option>Neurofunk Kit</option>
+            <option>Liquid DnB Kit</option>
+            <option>Jump-Up Kit</option>
+            <option>Darkstep Kit</option>
+            <option>Halfstep Kit</option>
+          </optgroup>
+        </select>
+      </div>
+
+    </div><!-- /drum-grid -->
+
+    <h3>📝 Notes</h3>
+    <textarea class="notes-box" id="notesBox" placeholder="Add notes, context, or style tags here... e.g. dry room, heavy reverb, 170 BPM groove, polyrhythmic"></textarea>
+
+    <h3>🎯 Drum Prompt</h3>
+    <div class="prompt-wrap">
+      <textarea class="prompt-box" id="drumPrompt" placeholder="Select drums above to build your prompt here..." readonly></textarea>
+      <button class="copy-btn" id="copyBtn" onclick="copyPrompt()" title="Copy prompt">📋</button>
+    </div>
+    <button class="clear-prompt-btn" onclick="clearPrompt()">✕ Clear Prompt</button>
+
+    <div class="tip">
+      <strong>Tip:</strong> Select multiple drums from different regions to build polyrhythmic world fusion prompts. The <strong>[drum name]</strong> tags are AI-prompt ready.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       2. BASS FREQUENCY BOOSTING
+  ════════════════════════════════════════════ -->
+  <div class="card">
+    <h2>📡 Bass Frequency Boosting — Sub, Subwoofer &amp; Low-End Control</h2>
+
+    <div class="knob-row" id="bassKnobRow">
+      <div class="knob-item">
+        <div class="knob" id="knob-sub" title="Sub Bass Boost"></div>
+        <input type="range" min="0" max="10" value="5" id="sl-sub" oninput="updateBassSlider('sub',this.value)" style="display:none">
+        <div class="knob-label">Sub Bass</div>
+        <div class="knob-val" id="val-sub">5/10</div>
+      </div>
+      <div class="knob-item">
+        <div class="knob" id="knob-kick" title="Kick Transient Punch"></div>
+        <input type="range" min="0" max="10" value="5" id="sl-kick" oninput="updateBassSlider('kick',this.value)" style="display:none">
+        <div class="knob-label">Kick Punch</div>
+        <div class="knob-val" id="val-kick">5/10</div>
+      </div>
+      <div class="knob-item">
+        <div class="knob" id="knob-decay" title="Kick Tail / Decay"></div>
+        <input type="range" min="0" max="10" value="4" id="sl-decay" oninput="updateBassSlider('decay',this.value)" style="display:none">
+        <div class="knob-label">Kick Decay</div>
+        <div class="knob-val" id="val-decay">4/10</div>
+      </div>
+      <div class="knob-item">
+        <div class="knob" id="knob-comp" title="Compression"></div>
+        <input type="range" min="0" max="10" value="5" id="sl-comp" oninput="updateBassSlider('comp',this.value)" style="display:none">
+        <div class="knob-label">Compress</div>
+        <div class="knob-val" id="val-comp">5/10</div>
+      </div>
+      <div class="knob-item">
+        <div class="knob" id="knob-sat" title="Saturation / Distortion"></div>
+        <input type="range" min="0" max="10" value="2" id="sl-sat" oninput="updateBassSlider('sat',this.value)" style="display:none">
+        <div class="knob-label">Saturate</div>
+        <div class="knob-val" id="val-sat">2/10</div>
+      </div>
+      <div class="knob-item">
+        <div class="knob" id="knob-side" title="Sidechain Pump"></div>
+        <input type="range" min="0" max="10" value="3" id="sl-side" oninput="updateBassSlider('side',this.value)" style="display:none">
+        <div class="knob-label">Sidechain</div>
+        <div class="knob-val" id="val-side">3/10</div>
+      </div>
+    </div>
+    <div class="knob-hint" id="bassKnobHint">Sub Bass — strong sub boost, deep rumble +20Hz</div>
+
+    <div class="tip" id="bassTip">
+      <strong>Bass Profile:</strong> <span id="bassProfileText">Balanced low-end — sub-heavy with moderate punch. Classic D&B sub layer.</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       3. TEMPO (BPM)
+  ════════════════════════════════════════════ -->
+  <div class="card">
+    <h2>⏱️ Tempo (BPM)</h2>
+    <div class="bpm-grid" id="bpmGrid">
+      <button class="bpm-btn" onclick="selectBPM(60,this)"><span class="bpm-val">60</span><span class="bpm-label">Slow</span></button>
+      <button class="bpm-btn" onclick="selectBPM(70,this)"><span class="bpm-val">70</span><span class="bpm-label">Lo-Fi</span></button>
+      <button class="bpm-btn" onclick="selectBPM(80,this)"><span class="bpm-val">80</span><span class="bpm-label">Soul</span></button>
+      <button class="bpm-btn" onclick="selectBPM(90,this)"><span class="bpm-val">90</span><span class="bpm-label">Hip-Hop</span></button>
+      <button class="bpm-btn" onclick="selectBPM(100,this)"><span class="bpm-val">100</span><span class="bpm-label">Funk</span></button>
+      <button class="bpm-btn" onclick="selectBPM(110,this)"><span class="bpm-val">110</span><span class="bpm-label">Afro</span></button>
+      <button class="bpm-btn" onclick="selectBPM(120,this)"><span class="bpm-val">120</span><span class="bpm-label">House</span></button>
+      <button class="bpm-btn" onclick="selectBPM(128,this)"><span class="bpm-val">128</span><span class="bpm-label">EDM</span></button>
+      <button class="bpm-btn" onclick="selectBPM(130,this)"><span class="bpm-val">130</span><span class="bpm-label">Techno</span></button>
+      <button class="bpm-btn" onclick="selectBPM(138,this)"><span class="bpm-val">138</span><span class="bpm-label">Euro</span></button>
+      <button class="bpm-btn" onclick="selectBPM(140,this)"><span class="bpm-val">140</span><span class="bpm-label">Hard Trance</span></button>
+      <button class="bpm-btn" onclick="selectBPM(150,this)"><span class="bpm-val">150</span><span class="bpm-label">Hi-NRG</span></button>
+      <button class="bpm-btn" onclick="selectBPM(160,this)"><span class="bpm-val">160</span><span class="bpm-label">Footwork</span></button>
+      <button class="bpm-btn active" onclick="selectBPM(170,this)"><span class="bpm-val">170</span><span class="bpm-label">D&B</span></button>
+      <button class="bpm-btn" onclick="selectBPM(200,this)"><span class="bpm-val">200</span><span class="bpm-label">Gabber</span></button>
+    </div>
+    <div class="bpm-custom">
+      <label>CUSTOM:</label>
+      <input type="number" id="customBpm" min="20" max="400" placeholder="e.g. 138" oninput="setCustomBPM(this.value)">
+      <span style="font-size:12px;color:#8e8e93;">BPM</span>
+      <span class="bpm-display" id="bpmDisplay">170 BPM</span>
+    </div>
+    <div class="tip" style="margin-top:14px;">
+      <strong>D&B Sweet Spot:</strong> 160–180 BPM. Halfstep rolls at 85 BPM felt as D&B. Use <strong>170</strong> for classic D&B or <strong>174</strong> for modern neuro.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       4. VERY HARD BASS DRUMS (PAD BANK)
+  ════════════════════════════════════════════ -->
+  <div class="card">
+    <h2>💣 Very Hard Bass Drums</h2>
+    <p style="font-size:12px;color:#636366;margin-bottom:16px;">Click pads to trigger sound synthesis &amp; add to drum prompt. Red glow = hitting.</p>
+    <div class="drum-pads-grid" id="bassKickGrid">
+      <!-- Pads injected by JS -->
+    </div>
+    <div class="viz-bar" style="margin-top:16px;"><div class="viz-fill" id="kickViz"></div></div>
+    <div class="tip" style="margin-top:10px;">
+      <strong>Tip:</strong> Click any pad to preview it instantly. Add a track in the Step Sequencer below to assign these exact sounds to a loop. Each pad fires a synthesised bass kick via Web Audio API — untouched, raw synthesis, no samples.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       5. DRUM SAMPLER
+  ════════════════════════════════════════════ -->
+  <div class="card">
+    <h2>🎹 Drum Sampler</h2>
+    <p style="font-size:12px;color:#636366;margin-bottom:14px;">Pick any of the 21 kicks above as a sampler source, then play it across a mini 2-octave keyboard. Each key re-pitches the exact same synthesised hit — no new sounds, no samples loaded, just the existing Web Audio engine played back faster or slower.</p>
+
+    <div class="sampler-select-row">
+      <select id="samplerSourceSelect" onchange="setSamplerSource(this.value)"></select>
+      <span class="sampler-status" id="samplerStatus">Press a key to render &amp; play</span>
+    </div>
+
+    <div class="sampler-keys-wrap">
+      <div class="sampler-row upper" id="samplerRowUpper"></div>
+      <div class="sampler-row lower" id="samplerRowLower"></div>
+    </div>
+
+    <div class="viz-bar" style="margin-top:14px;"><div class="viz-fill" id="samplerViz"></div></div>
+
+    <div class="daw-controls" style="margin-top:14px;">
+      <span style="font-size:11px;color:#8e8e93;font-weight:700;text-transform:uppercase;letter-spacing:1px;">Send pitch</span>
+      <span style="font-size:12px;color:#007AFF;font-weight:700;min-width:64px;" id="samplerSendPitchLabel">C4 • orig</span>
+      <button class="daw-btn send" onclick="sendSamplerToSequencer()">🎙️ SEND TO SEQUENCER</button>
+    </div>
+
+    <div class="daw-controls" style="margin-top:4px;">
+      <button class="daw-btn rec" id="samplerRecBtn" onclick="toggleSamplerRecording()">⏺ RECORD</button>
+      <span class="sampler-status" id="samplerRecStatus">Not recording</span>
+      <button class="daw-btn clear" id="samplerRecUndoBtn" onclick="undoLastRecordedNote()" style="display:none;">↶ UNDO NOTE</button>
+      <button class="daw-btn clear" id="samplerRecClearBtn" onclick="clearSamplerRecording()" style="display:none;">🗑️ CLEAR</button>
+      <button class="daw-btn export" id="samplerRecAddBtn" onclick="addRecordingToDrumStudio()" style="display:none;">➕ ADD RECORDING TO DRUM STUDIO</button>
+    </div>
+    <div class="sampler-rec-timeline" id="samplerRecTimeline" style="display:none;"></div>
+
+    <div class="tip" style="margin-top:10px;">
+      <strong>Tip:</strong> <strong style="color:#007AFF;">A</strong> plays the source at its original, unpitched sound — every other key is shifted up or down from there. Top row = higher octave (A S D F G H J → C4–B4), bottom row = lower octave (Z X C V B N M → C3–B3). Works with your physical keyboard or by clicking/tapping the keys. Press a key, then <strong style="color:#007AFF;">SEND TO SEQUENCER</strong> to drop that exact pitched sound in as a new track below — the sampler becomes a voice in your DAW pattern, not just a live-play toy. Or hit <strong style="color:#ff453a;">⏺ RECORD</strong>, play a whole pattern across the keys in real time (start the Step Sequencer first if you want to play along to the beat), then <strong style="color:#007AFF;">ADD RECORDING TO DRUM STUDIO</strong> to turn your performance into real tracks, quantized to the grid.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       6. DRUM STUDIO — STEP SEQUENCER
+  ════════════════════════════════════════════ -->
+  <div class="card">
+    <h2>🎛️ Drum Studio — Step Sequencer</h2>
+    <p style="font-size:12px;color:#636366;margin-bottom:16px;">Build a loop from the Very Hard Bass Drums bank above, then export it straight into your own DAW as MIDI and/or WAV stems. <strong style="color:#ebebf0;">The kick sounds are exactly as synthesised above — this only sequences them.</strong></p>
+
+    <!-- Transport -->
+    <div class="daw-controls">
+      <button class="daw-btn play" id="seqPlayBtn" onclick="toggleSeqPlay()">▶ PLAY</button>
+      <button class="daw-btn stop" onclick="stopSeq()">■ STOP</button>
+      <button class="daw-btn clear" onclick="clearSeqPattern()">⌫ CLEAR</button>
+      <button class="daw-btn" onclick="loadDemoPattern()">🎲 DEMO</button>
+      <span style="font-size:11px;color:#636366;margin-left:auto;">Locked to <strong style="color:#007AFF;" id="seqBpmRef">170</strong> BPM (set in Tempo card above)</span>
+    </div>
+
+    <!-- Length / Swing -->
+    <div class="daw-controls" style="margin-top:-4px;">
+      <span style="font-size:11px;color:#8e8e93;font-weight:700;text-transform:uppercase;letter-spacing:1px;">Length</span>
+      <div class="seq-length-group">
+        <button class="seq-length-btn active" onclick="setSeqLength(16,this)">16</button>
+        <button class="seq-length-btn" onclick="setSeqLength(32,this)">32</button>
+        <button class="seq-length-btn" onclick="setSeqLength(64,this)">64</button>
+      </div>
+      <span style="font-size:11px;color:#636366;" id="seqBarCount">1 bar</span>
+      <span style="font-size:11px;color:#8e8e93;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-left:14px;">Swing</span>
+      <input type="range" min="0" max="60" value="0" id="seqSwing" oninput="updateSeqSwing(this.value)" style="width:100px;">
+      <span style="font-size:11px;color:#007AFF;font-weight:700;min-width:32px;" id="seqSwingVal">0%</span>
+      <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:#8e8e93;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-left:14px;cursor:pointer;" title="Adds tiny per-hit timing &amp; pitch variance so the pattern doesn't sound mechanically identical every repeat — like a real drummer/musician's micro-timing.">
+        <input type="checkbox" id="seqHumanize" checked onchange="seqHumanizeOn = this.checked;" style="margin:0;">
+        Humanize
+      </label>
+      <span style="font-size:11px;color:#636366;margin-left:auto;" id="seqTrackCount">0 tracks</span>
+    </div>
+
+    <!-- Step Grid -->
+    <div class="seq-grid-outer">
+      <div class="seq-grid-wrap" id="seqGridWrap"><!-- rows injected by JS --></div>
+    </div>
+
+    <button class="daw-btn" style="margin-top:12px;" onclick="addSeqTrack()">+ ADD TRACK</button>
+
+    <div class="viz-bar" style="margin-top:14px;"><div class="viz-fill" id="dawViz"></div></div>
+
+    <!-- Export -->
+    <h3 style="margin-top:22px;">📤 Export to DAW</h3>
+    <div class="daw-controls">
+      <button class="daw-btn export" onclick="exportProjectZip()">📦 EXPORT ALL (ZIP)</button>
+      <button class="daw-btn send" onclick="exportMIDIFile()">🎼 MIDI</button>
+      <button class="daw-btn send" onclick="exportStems()">🗂️ WAV STEMS</button>
+      <button class="daw-btn export" onclick="exportMixdownWAV()">💾 MIXDOWN WAV</button>
+    </div>
+
+    <div class="tip" style="margin-top:10px;">
+      <strong>Workflow:</strong> Click steps to build the pattern → <strong>▶ PLAY</strong> to preview the loop → <strong>📦 EXPORT ALL</strong> downloads a zip with a ready-to-drop MIDI clip (channel 10, one note per track), a full mixdown WAV, and individual stem WAVs per track — same exact synthesised sounds, untouched. Drag any of the files straight into your DAW's timeline. No internet? Use 🎼 MIDI or 💾 MIXDOWN WAV individually — those don't need the zip library.
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ═══════════════════════════════════════════════
+// DAY / NIGHT
+// ═══════════════════════════════════════════════
+function toggleDayNight(){
+  document.body.classList.toggle('day-mode');
+  document.getElementById('dayNightToggle').textContent = document.body.classList.contains('day-mode') ? '☀️' : '🌙';
+}
+
+// ═══════════════════════════════════════════════
+// DRUM PROMPT BUILDER
+// ═══════════════════════════════════════════════
+var selectedDrums = [];
+
+function addDrumToPrompt(sel){
+  var val = sel.value;
+  if(!val) return;
+  if(!selectedDrums.includes(val)){
+    selectedDrums.push(val);
+  }
+  renderPrompt();
+  sel.value = '';
+}
+
+function renderPrompt(){
+  var notes = document.getElementById('notesBox').value.trim();
+  var bpm = currentBPM;
+  var bassStr = buildBassPromptFragment();
+  var drumsStr = selectedDrums.map(function(d){ return '['+d+']'; }).join(', ');
+  var parts = [];
+  if(drumsStr) parts.push(drumsStr);
+  if(bpm) parts.push('['+bpm+' BPM]');
+  if(bassStr) parts.push(bassStr);
+  if(notes) parts.push('// '+notes);
+  document.getElementById('drumPrompt').value = parts.join(' ');
+}
+
+function buildBassPromptFragment(){
+  var sub = document.getElementById('sl-sub').value;
+  var kick = document.getElementById('sl-kick').value;
+  var comp = document.getElementById('sl-comp').value;
+  var sat = document.getElementById('sl-sat').value;
+  var side = document.getElementById('sl-side').value;
+  var tags = [];
+  if(sub>=7) tags.push('extreme sub bass');
+  else if(sub>=4) tags.push('strong sub bass');
+  else if(sub>=1) tags.push('light sub bass');
+  if(kick>=7) tags.push('heavy kick punch');
+  else if(kick>=4) tags.push('medium kick attack');
+  if(comp>=7) tags.push('hard compression');
+  else if(comp>=4) tags.push('moderate compression');
+  if(sat>=6) tags.push('heavy saturation');
+  else if(sat>=3) tags.push('warm tape saturation');
+  if(side>=6) tags.push('heavy sidechain');
+  else if(side>=3) tags.push('subtle sidechain');
+  return tags.length ? '['+tags.join(', ')+']' : '';
+}
+
+document.getElementById('notesBox').addEventListener('input', renderPrompt);
+
+function copyPrompt(){
+  var txt = document.getElementById('drumPrompt').value;
+  if(!txt) return;
+  navigator.clipboard.writeText(txt).then(function(){
+    var btn = document.getElementById('copyBtn');
+    btn.textContent = '✅';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent='📋'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+function clearPrompt(){
+  selectedDrums = [];
+  document.getElementById('drumPrompt').value = '';
+  document.getElementById('notesBox').value = '';
+}
+
+// ═══════════════════════════════════════════════
+// BASS SLIDERS
+// ═══════════════════════════════════════════════
+var bassHints = {
+  sub: ['no sub bass','faint sub rumble','light sub presence','gentle sub boost','moderate sub bass','strong sub boost, deep rumble +20Hz','heavy sub wall','massive sub wall','skull-crushing sub','floor-shaking 20Hz sub','sub-sonic devastation'],
+  kick: ['no punch','barely there','soft attack','light transient','medium punch','punchy kick transient, tight attack','heavy punch','aggressive smack','face-punch transient','sledgehammer attack','demolition kick transient'],
+  decay: ['no tail','ultra-short snap','very short tail','short decay','medium kick sustain, 40ms tail','medium-long tail','long sustain','extended bloom','long room tail','deep reverb tail','infinite sub decay'],
+  comp: ['no compression','barely compressed','gentle glue','light compression','moderate pumping compression, 10:1 ratio','pumping 10:1','heavy pumping','hard limiting','brickwall limit','extreme squash','total dynamic destruction'],
+  sat: ['no saturation','hint of warmth','light tape saturation, warm harmonics','subtle tube warmth','warm tape saturation','mid tape drive','tube overdrive','heavy tube distortion','gritty fuzz','fuzzy distortion','full-on wave destruction'],
+  side: ['no sidechain','barely noticeable','very subtle pump','subtle sidechain pumping','light pump','moderate sidechain pump','noticeable pumping','heavy sidechain duck','aggressive pump','massive duck','full sidechain collapse']
+};
+
+var bassLabels = { sub:'Sub Bass', kick:'Kick Punch', decay:'Kick Decay', comp:'Compression', sat:'Saturation', side:'Sidechain' };
+
+function updateBassSlider(key, val){
+  val = parseInt(val);
+  var hint = bassHints[key][val];
+  document.getElementById('val-'+key).textContent = val+'/10';
+  var hintEl = document.getElementById('bassKnobHint');
+  if(hintEl) hintEl.textContent = bassLabels[key]+' — '+hint;
+  if(window.bassKnobSync && window.bassKnobSync[key]) window.bassKnobSync[key]();
+  updateBassProfile();
+  renderPrompt();
+}
+
+function initBassKnobs(){
+  window.bassKnobSync = {};
+  Object.keys(bassLabels).forEach(function(key){
+    var knob = document.getElementById('knob-'+key);
+    var slider = document.getElementById('sl-'+key);
+    if(!knob || !slider) return;
+    var face = document.createElement('div'); face.className='knob-face';
+    var pointer = document.createElement('div'); pointer.className='knob-pointer';
+    knob.appendChild(face); knob.appendChild(pointer);
+
+    function sync(){
+      var min=+slider.min, max=+slider.max, v=+slider.value;
+      var pct = (v-min)/(max-min)*100;
+      knob.style.setProperty('--pct', pct);
+      knob.style.setProperty('--rot', (-135 + pct/100*270)+'deg');
+    }
+    sync();
+    window.bassKnobSync[key] = sync;
+
+    var dragging=false, startY=0, startVal=0;
+    function pos(e){ return e.touches ? e.touches[0].clientY : e.clientY; }
+    function start(e){
+      dragging=true; startY=pos(e); startVal=+slider.value;
+      e.preventDefault();
+    }
+    function move(e){
+      if(!dragging) return;
+      var delta = startY - pos(e);
+      var range = (+slider.max - +slider.min);
+      var newVal = Math.round(startVal + delta/90*range);
+      newVal = Math.max(+slider.min, Math.min(+slider.max, newVal));
+      if(newVal !== +slider.value){
+        slider.value = newVal;
+        slider.dispatchEvent(new Event('input'));
+      }
+      e.preventDefault();
+    }
+    function end(){ dragging=false; }
+    knob.addEventListener('mousedown', start);
+    knob.addEventListener('touchstart', start, {passive:false});
+    document.addEventListener('mousemove', move);
+    document.addEventListener('touchmove', move, {passive:false});
+    document.addEventListener('mouseup', end);
+    document.addEventListener('touchend', end);
+  });
+}
+initBassKnobs();
+
+function updateBassProfile(){
+  var sub = parseInt(document.getElementById('sl-sub').value);
+  var kick = parseInt(document.getElementById('sl-kick').value);
+  var comp = parseInt(document.getElementById('sl-comp').value);
+  var total = sub+kick+comp;
+  var label;
+  if(total>=21) label = '🔥 Nuclear bass profile — extreme low-end devastation.';
+  else if(total>=15) label = '💥 Heavy D&B bass — dominant sub with punishing kick punch.';
+  else if(total>=10) label = '⚡ Solid D&B sub layer — balanced low-end with drive.';
+  else if(total>=5)  label = '🎵 Light low-end — subtle sub presence, moderate kick.';
+  else               label = '🔇 Minimal bass — clean signal, almost no sub content.';
+  document.getElementById('bassProfileText').textContent = label;
+}
+
+// ═══════════════════════════════════════════════
+// TEMPO
+// ═══════════════════════════════════════════════
+var currentBPM = 170;
+
+function selectBPM(bpm, btn){
+  currentBPM = bpm;
+  document.querySelectorAll('.bpm-btn').forEach(function(b){ b.classList.remove('active'); });
+  if(btn) btn.classList.add('active');
+  document.getElementById('bpmDisplay').textContent = bpm+' BPM';
+  document.getElementById('seqBpmRef').textContent = bpm;
+  document.getElementById('customBpm').value = '';
+  renderPrompt();
+}
+
+function setCustomBPM(val){
+  val = parseInt(val);
+  if(!val || val<20 || val>400) return;
+  currentBPM = val;
+  document.querySelectorAll('.bpm-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('bpmDisplay').textContent = val+' BPM';
+  document.getElementById('seqBpmRef').textContent = val;
+  renderPrompt();
+}
+
+// ═══════════════════════════════════════════════
+// WEB AUDIO
+// ═══════════════════════════════════════════════
+var audioCtx = null;
+function getAudioCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended' || audioCtx.state==='interrupted') audioCtx.resume();
+  return audioCtx;
+}
+
+// ─────────────────────────────────────────────────────────────
+// FIX (sound cutting out entirely during long Automatic-mode runs):
+// browsers/OSes sometimes pause or "interrupt" an AudioContext on
+// their own (tab backgrounding, phone call, Bluetooth route change,
+// thermal/power throttling on mobile) and previously nothing ever
+// noticed — the sequencer kept scheduling silently against a dead
+// context until the user reloaded the page. This watchdog polls the
+// context's running state and currentTime progression while the
+// sequencer is playing; if it ever finds the context stalled or
+// suspended, it resumes it automatically instead of staying silent.
+// ─────────────────────────────────────────────────────────────
+var audioWatchdogTimer = null;
+var audioWatchdogLastTime = 0;
+var audioWatchdogStallTicks = 0;
+function startAudioWatchdog(){
+  if(audioWatchdogTimer) return;
+  audioWatchdogLastTime = -1;
+  audioWatchdogStallTicks = 0;
+  audioWatchdogTimer = setInterval(function(){
+    if(!audioCtx) return;
+    if(audioCtx.state!=='running'){
+      audioCtx.resume().catch(function(){});
+      return;
+    }
+    if(!seqPlaying) return;
+    if(audioCtx.currentTime === audioWatchdogLastTime){
+      audioWatchdogStallTicks++;
+      // currentTime hasn't advanced for ~1.5s while we expect playback —
+      // the audio thread has stalled. Resuming kicks it back into gear
+      // on every browser tested; if that fails twice in a row, rebuild
+      // the context+bus from scratch rather than staying silent forever.
+      if(audioWatchdogStallTicks>=3){
+        rebuildAudioEngine();
+        audioWatchdogStallTicks = 0;
+      } else {
+        audioCtx.resume().catch(function(){});
+      }
+    } else {
+      audioWatchdogStallTicks = 0;
+    }
+    audioWatchdogLastTime = audioCtx.currentTime;
+  }, 500);
+}
+function stopAudioWatchdog(){
+  clearInterval(audioWatchdogTimer);
+  audioWatchdogTimer = null;
+}
+function rebuildAudioEngine(){
+  try{ if(audioCtx) audioCtx.close(); }catch(e){}
+  audioCtx = null;
+  if(masterBusCache && masterBusCache.delete) masterBusCache.delete(audioCtx);
+  masterBusCache = (typeof WeakMap!=='undefined') ? new WeakMap() : null;
+  samplerBuffer = null; samplerRenderPromise = null;
+  getAudioCtx();
+}
+
+// ─────────────────────────────────────────────────────────────
+// FIX (crackle worsening over a long automatic pattern): several of
+// the 21 kick synths spawn 5-8 nodes per single hit (osc + sub +
+// noise click + filters + waveshapers + feedback delay). At 170 BPM
+// with multiple tracks all hitting on the same step, a dense
+// pattern could ask the audio thread to build, connect, and tear
+// down 40-60+ nodes roughly every 90ms, indefinitely. On slower/
+// mobile devices the rendering thread can't keep up indefinitely,
+// which is what produces escalating crackle and eventual dropout.
+// This caps how many *simultaneous* voices are allowed to start on
+// a single scheduled step — extra hits on the same step are simply
+// skipped (silently, since on a single step they'd be inaudibly
+// stacked anyway), capping the worst-case node count per tick.
+// ─────────────────────────────────────────────────────────────
+var MAX_VOICES_PER_STEP = 8;
+
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState==='visible' && audioCtx && audioCtx.state!=='running'){
+    audioCtx.resume().catch(function(){});
+  }
+});
+
+// ═══════════════════════════════════════════════
+// BASS KICK PADS — DEFINITIONS
+// ═══════════════════════════════════════════════
+var bassKicks = [
+  { name:'808 Sub Kick',    icon:'🔊', color:'#0a84ff', freq:40,  decay:0.8,  distort:0.1, pitch:0.9 },
+  { name:'Phonk Kick',      icon:'💀', color:'#AF52DE', freq:50,  decay:0.65, distort:0.3, pitch:0.7 },
+  { name:'Subwoofer Kick',  icon:'📢', color:'#007AFF', freq:30,  decay:1.0,  distort:0.05,pitch:0.95},
+  { name:'Oil Can Kick',    icon:'🛢️', color:'#ff9f0a', freq:60,  decay:0.5,  distort:0.5, pitch:0.6 },
+  { name:'Trap 808 Slide',  icon:'🎚️', color:'#30d158', freq:45,  decay:0.9,  distort:0.15,pitch:0.8 },
+  { name:'Techno Hard Kick',icon:'⚙️', color:'#ff453a', freq:55,  decay:0.3,  distort:0.7, pitch:0.5 },
+  { name:'Double Kick',     icon:'🥁', color:'#5856D6', freq:65,  decay:0.25, distort:0.6, pitch:0.55},
+  { name:'Reggaeton Dembow',icon:'🎺', color:'#ff9f0a', freq:70,  decay:0.45, distort:0.4, pitch:0.65},
+  { name:'Hardstyle Kick',  icon:'💥', color:'#ff453a', freq:50,  decay:0.4,  distort:0.9, pitch:0.45},
+  { name:'Jazz Kick',       icon:'🎷', color:'#ffd60a', freq:80,  decay:0.35, distort:0.05,pitch:0.85},
+  { name:'Clapback 808 Cannon',icon:'💣',color:'#ff6961',freq:35, decay:0.75, distort:0.2, pitch:0.88},
+  { name:'Car Audio Bass Test',icon:'🚗',color:'#30d158',freq:25,  decay:1.2,  distort:0.0, pitch:1.0 },
+  { name:'D&B Sub Drop',    icon:'🌀', color:'#007AFF', freq:38,  decay:1.0,  distort:0.1, pitch:0.92},
+  { name:'Latin Sudro Kick',icon:'🌶️', color:'#ff9f0a', freq:58,  decay:0.4,  distort:0.35,pitch:0.7 },
+  { name:'Lo-Fi Kick',      icon:'📼', color:'#8e8e93', freq:75,  decay:0.3,  distort:0.55,pitch:0.75},
+  { name:'Reese Sub Cannon',icon:'🔫', color:'#AF52DE', freq:32,  decay:0.85, distort:0.25,pitch:0.88},
+  { name:'Halfstep Roller', icon:'🎲', color:'#5856D6', freq:42,  decay:0.7,  distort:0.12,pitch:0.9 },
+  { name:'Hardcore Stomper',icon:'👊', color:'#ff453a', freq:48,  decay:0.35, distort:0.95,pitch:0.42},
+  { name:'Kulintang Gong Bass',icon:'🔔',color:'#ffd60a',freq:90, decay:0.9,  distort:0.0, pitch:0.85},
+  { name:'Reverse Impact',  icon:'⏪', color:'#64d2ff', freq:50,  decay:1.15, distort:0.1, pitch:0.55},
+  { name:'Pressure Impact', icon:'💢', color:'#ff375f', freq:50,  decay:0.5,  distort:0.15,pitch:0.6 },
+];
+
+// ═══════════════════════════════════════════════
+// SHARED UTILITY CURVES
+// ═══════════════════════════════════════════════
+function makeDistortionCurve(amount){
+  var n=256, curve=new Float32Array(n), deg=Math.PI/180;
+  for(var i=0;i<n;i++){
+    var x=(i*2/n)-1;
+    if(amount===0){curve[i]=x;continue;}
+    curve[i]=(3+amount)*x*20*deg/(Math.PI+amount*Math.abs(x));
+  }
+  return curve;
+}
+function makeFoldbackCurve(gain){
+  var n=512, curve=new Float32Array(n);
+  for(var i=0;i<n;i++){
+    var x=(i*2/n)-1, y=x*gain;
+    // triangle fold
+    y=y-2*Math.floor((y+1)/2);
+    curve[i]=y<-1?-1:y>1?1:y;
+  }
+  return curve;
+}
+function makeBitcrushCurve(bits){
+  var n=256, curve=new Float32Array(n), steps=Math.pow(2,bits);
+  for(var i=0;i<n;i++){
+    var x=(i*2/n)-1;
+    curve[i]=Math.round(x*steps)/steps;
+  }
+  return curve;
+}
+function makeChebyshevCurve(order){
+  var n=256, curve=new Float32Array(n);
+  for(var i=0;i<n;i++){
+    var x=(i*2/n)-1;
+    // Chebyshev T2 or T3
+    curve[i]= order===2 ? 2*x*x-1 : 4*x*x*x-3*x;
+  }
+  return curve;
+}
+function makeNoiseBuffer(ctx, durSec){
+  var bufLen=Math.max(1, Math.ceil(ctx.sampleRate*durSec));
+  var buf=ctx.createBuffer(1, bufLen, ctx.sampleRate);
+  var d=buf.getChannelData(0);
+  for(var i=0;i<bufLen;i++) d[i]=Math.random()*2-1;
+  return buf;
+}
+
+// PRIMITIVE — addTransientClick(ctx, now, bus, opts)
+// A short burst of filtered noise at the very start of a hit. This is what was
+// genuinely missing for "real-sounding" drums: a pure sine/oscillator pitch-drop
+// (which is all the kicks below were built from) only reproduces the *body* of a
+// kick — the resonant shell thump. A real beater striking a real drumhead also
+// produces a broadband, almost click-like transient in the first few milliseconds
+// (felt-beater "knock", stick "tick", noise off the skin) that has no clean pitch
+// at all. Without it, drums read as synthetic/electronic ("computer game") no
+// matter how good the low-end body is. Layering ~5-15ms of bandpassed noise right
+// on the attack adds exactly that — and because it's so short, it reads as
+// percussive texture rather than an audible "noise sweep".
+//   opts.amount — 0-1 overall level of the click layer (default 0.35)
+//   opts.freq   — bandpass center frequency, Hz (default 1800 — beater/stick zone)
+//   opts.decay  — click duration, seconds (default 0.012 — keep this short)
+function addTransientClick(ctx, now, bus, opts){
+  opts = opts || {};
+  var amount = opts.amount != null ? opts.amount : 0.35;
+  if(amount<=0) return null;
+  bus = bus || getMasterBus(ctx);
+  var freq = opts.freq != null ? opts.freq : 1800;
+  var decay = opts.decay != null ? opts.decay : 0.012;
+  var noise = ctx.createBufferSource();
+  noise.buffer = makeNoiseBuffer(ctx, decay + 0.01);
+  var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 0.9;
+  var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = Math.max(200, freq*0.25);
+  var g = ctx.createGain();
+  g.gain.setValueAtTime(amount, now);
+  g.gain.exponentialRampToValueAtTime(0.0005, now + decay);
+  noise.connect(bp); bp.connect(hp); hp.connect(g); g.connect(bus);
+  noise.start(now); noise.stop(now + decay + 0.02);
+  return { noise: noise, gain: g };
+}
+
+// ═══════════════════════════════════════════════
+// MASTER BUS — glue compression + safety limiter + low-end lift.
+// Every kick synth below routes its final signal through this bus
+// instead of straight to destination. Stacking 2-4 full-amplitude
+// oscillators per hit was clipping hard before — this is what was
+// making the whole "Very Hard Bass Drums" bank sound thin/harsh
+// instead of powerful. One bus per AudioContext (cached so the
+// same chain is reused for live play AND offline WAV export).
+// ═══════════════════════════════════════════════
+// ─────────────────────────────────────────────────────────────
+// FIX (crackle building up → total silence during long Automatic/
+// sequencer sessions): the old chain ran a +3.5dB low-shelf into a
+// compressor, then a ×1.7 makeup gain into a limiter sitting only
+// -1.5dB below 0. At 170 BPM with several tracks stacking 2-4
+// full-amplitude oscillators PER hit, every 16th note, the signal
+// arriving at the limiter was almost always already over its
+// threshold. The limiter's gain-reduction state never fully
+// recovered between hits, so reduction crept upward over the
+// course of a long automatic pattern — that creeping reduction is
+// what was audible as worsening crackle — and once the dynamics
+// nodes are pinned at max reduction for long enough some browsers
+// (notably mobile Safari/Chrome) will start hard-clipping the
+// output internally, which can read as the sound cutting out
+// completely. Fix = give the chain real headroom (lower makeup
+// gain, gentler ratio, lower limiter ceiling target with more
+// release) so reduction settles instead of ratcheting up, plus a
+// soft pre-limiter clipper so transient overs are rounded off
+// instead of slamming the limiter.
+// ─────────────────────────────────────────────────────────────
+var masterBusCache = (typeof WeakMap!=='undefined') ? new WeakMap() : null;
+function getMasterBus(ctx){
+  if(masterBusCache && masterBusCache.has(ctx)) return masterBusCache.get(ctx);
+  var input = ctx.createGain(); input.gain.value = 1.0;
+  var lowLift = ctx.createBiquadFilter();
+  lowLift.type='lowshelf'; lowLift.frequency.value=95; lowLift.gain.value=2.5;
+  var comp = ctx.createDynamicsCompressor();
+  comp.threshold.value=-20; comp.knee.value=10; comp.ratio.value=2.5;
+  comp.attack.value=0.004; comp.release.value=0.18;
+  var makeup = ctx.createGain(); makeup.gain.value=1.15;
+  // Soft pre-limiter clipper — gently rounds off transient overs with a
+  // smooth curve (tanh-shaped) instead of letting them slam the limiter
+  // at full strength every hit. This is what stops reduction from
+  // creeping upward over a long automatic-mode session.
+  var softClip = ctx.createWaveShaper();
+  softClip.curve = makeSoftClipCurve();
+  softClip.oversample = '2x';
+  var limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value=-6; limiter.knee.value=4; limiter.ratio.value=12;
+  limiter.attack.value=0.002; limiter.release.value=0.12;
+  var outTrim = ctx.createGain(); outTrim.gain.value = 0.92; // headroom safety margin to destination
+  input.connect(lowLift); lowLift.connect(comp); comp.connect(makeup);
+  makeup.connect(softClip); softClip.connect(limiter);
+  limiter.connect(outTrim); outTrim.connect(ctx.destination);
+  if(masterBusCache) masterBusCache.set(ctx, input);
+  return input;
+}
+function makeSoftClipCurve(){
+  var n=1024, curve=new Float32Array(n);
+  for(var i=0;i<n;i++){
+    var x=(i*2/n)-1;
+    curve[i]=Math.tanh(x*1.4)/Math.tanh(1.4);
+  }
+  return curve;
+}
+
+// ═══════════════════════════════════════════════
+// CORE PRIMITIVES — every kick below is built on these two.
+// Before this rebuild, each of the 19 kicks rolled its own ad-hoc oscillator
+// scheduling, so attack shape, sub weight, and headroom were all inconsistent —
+// some pads were thin, some clipped, some clicked on entry. These two primitives
+// standardize that foundation; each kick's distinctive color (waveshaper type,
+// filter, FM, ring-mod, resonator bank, noise texture...) is layered on top.
+// ═══════════════════════════════════════════════
+
+// PRIMITIVE 1 — subPulse(ctx, now, freq, vol, decay, bus, opts)
+// A pure sine at a FIXED frequency — no pitch envelope, ever, no distortion.
+// Zero-attack ramp in (just enough to dodge a click), flat sustain at max
+// volume, then a slow linear fade to silence. This is pure cone excursion —
+// the felt low-end weight underneath a kick, or a test tone on its own.
+//   freq  — fixed sine frequency, Hz
+//   vol   — peak/sustain gain
+//   decay — total duration in seconds (sustain + fade)
+//   opts.attack       — ramp-in time, seconds (default 0.004)
+//   opts.sustainRatio — fraction of `decay` held flat before the fade starts (default 0.7)
+function subPulse(ctx, now, freq, vol, decay, bus, opts){
+  opts = opts || {};
+  bus = bus || getMasterBus(ctx);
+  decay = decay || 0.8;
+  var attack = opts.attack != null ? opts.attack : 0.004;
+  var sustainRatio = opts.sustainRatio != null ? opts.sustainRatio : 0.7;
+  var osc = ctx.createOscillator(); osc.type = 'sine';
+  osc.frequency.value = freq; // fixed — no pitch envelope
+  var g = ctx.createGain();
+  g.gain.setValueAtTime(0, now);
+  g.gain.linearRampToValueAtTime(vol, now + attack);            // zero-attack ramp
+  g.gain.setValueAtTime(vol, now + decay * sustainRatio);        // flat sustain at max volume
+  g.gain.linearRampToValueAtTime(0.0001, now + decay);           // slow fade
+  osc.connect(g); g.connect(bus);
+  osc.start(now); osc.stop(now + decay + 0.05);
+  return { osc: osc, gain: g };
+}
+
+// PRIMITIVE 2 — synthKick(ctx, now, params, bus)
+// The standardized punchy transient engine: an inflated start pitch that crashes
+// down to a settled floor frequency, with optional distortion/processing and an
+// optional parallel sub-octave layer for weight.
+//   params.freq     settled fundamental, Hz
+//   params.freqEnd  floor the pitch falls to (default freq*0.5)
+//   params.decay    pitch-drop + amplitude decay time, seconds (default 0.5)
+//   params.punch    transient multiplier — startFreq = freq*(1+punch*0.5).
+//                    punch:2 on a 120Hz kick = 120*(1+1) = 240Hz spike. Push it
+//                    higher for more snap, 0 for none.
+//   params.dist     0-1 distortion amount (routed through a waveshaper when >0)
+//   params.chain    optional array of extra AudioNodes inserted between the
+//                    oscillator and the amp envelope, for kick-specific flavor
+//                    (filters, folders, ring-mod gains...). Overrides `dist`.
+//   params.sub      0-1 mix of a parallel pure sub-octave (freq*0.5) layer,
+//                    held decay*1.3 long for extra felt weight
+//   params.vol      peak gain of the main oscillator (default 1.0)
+//   params.wave     oscillator type (default 'sine')
+//   params.rampType 'exponential' (default) or 'linear' pitch slide
+// Returns {osc, gain, sub} so callers can layer extra modulation/automation
+// on top of the standardized envelope (e.g. an AM growl, or an inserted blip).
+function synthKick(ctx, now, params, bus){
+  params = params || {};
+  bus = bus || getMasterBus(ctx);
+  var freq    = params.freq    != null ? params.freq    : 60;
+  var decay   = params.decay   != null ? params.decay   : 0.5;
+  var punch   = params.punch   != null ? params.punch   : 1;
+  var freqEnd = params.freqEnd != null ? params.freqEnd : freq * 0.5;
+  var vol     = params.vol     != null ? params.vol     : 1.0;
+  var startFreq = freq * (1 + punch * 0.5);
+
+  var osc = ctx.createOscillator();
+  osc.type = params.wave || 'sine';
+  osc.frequency.setValueAtTime(startFreq, now);
+  if(params.rampType === 'linear'){
+    osc.frequency.linearRampToValueAtTime(Math.max(freqEnd, 1), now + decay);
+  } else {
+    osc.frequency.exponentialRampToValueAtTime(Math.max(freqEnd, 1), now + decay);
+  }
+
+  var gain = ctx.createGain();
+  gain.gain.setValueAtTime(vol, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + decay);
+
+  var node = osc;
+  if(params.chain && params.chain.length){
+    params.chain.forEach(function(n){ node.connect(n); node = n; });
+  } else if(params.dist > 0){
+    var ws = ctx.createWaveShaper(); ws.curve = makeDistortionCurve(params.dist * 400); ws.oversample = '4x';
+    node.connect(ws); node = ws;
+  }
+  node.connect(gain); gain.connect(bus);
+  osc.start(now); osc.stop(now + decay + 0.1);
+
+  // Attack transient — see addTransientClick for why this matters for realism.
+  // Defaults to "on" for every kick (amount 0.3) since it's what was missing
+  // across the board; individual kicks can dial it up/down via params.click,
+  // or kill it entirely with params.click:0 for a deliberately soft/synthetic hit.
+  var clickAmount = params.click != null ? params.click : 0.3;
+  if(clickAmount > 0){
+    addTransientClick(ctx, now, bus, { amount: clickAmount, freq: params.clickFreq || Math.max(800, freq*12), decay: params.clickDecay || 0.01 });
+  }
+
+  var subNode = null;
+  if(params.sub > 0){
+    var sub = ctx.createOscillator(); sub.type = 'sine';
+    sub.frequency.setValueAtTime(freq * 0.5, now);
+    sub.frequency.exponentialRampToValueAtTime(Math.max(freqEnd * 0.5, 1), now + decay);
+    var sg = ctx.createGain();
+    sg.gain.setValueAtTime(params.sub * vol, now);
+    sg.gain.exponentialRampToValueAtTime(0.001, now + decay * 1.3);
+    sub.connect(sg); sg.connect(bus);
+    sub.start(now); sub.stop(now + decay * 1.3 + 0.1);
+    subNode = { osc: sub, gain: sg };
+  }
+  return { osc: osc, gain: gain, sub: subNode };
+}
+
+// ═══════════════════════════════════════════════
+// 21 UNIQUE KICK SYNTHESIS ARCHITECTURES — rebuilt on subPulse + synthKick
+// ═══════════════════════════════════════════════
+
+// 1. 808 Sub Kick — synthKick core (punchy sine drop + sub layer) + AM growl modulator riding on top
+function synth_808SubKick(ctx, now){
+  var bus = getMasterBus(ctx);
+  var core = synthKick(ctx, now, { freq:44, freqEnd:23, decay:0.88, punch:3, dist:0.1, sub:0.85, vol:1.05 }, bus);
+  // AM growl — fast modulator added on top of the core's own pitch envelope (additive, not replacing it)
+  var modOsc = ctx.createOscillator(); modOsc.type = 'sine';
+  modOsc.frequency.setValueAtTime(88, now);
+  var modGain = ctx.createGain();
+  modGain.gain.setValueAtTime(48, now);
+  modGain.gain.exponentialRampToValueAtTime(0.5, now + 0.07);
+  modOsc.connect(modGain); modGain.connect(core.osc.frequency);
+  modOsc.start(now); modOsc.stop(now + 0.1);
+}
+
+// 2. Phonk Kick — synthKick core through a wavefold → overdrive chain + white noise attack click
+function synth_PhonkKick(ctx, now){
+  var bus = getMasterBus(ctx);
+  var fold = ctx.createWaveShaper(); fold.curve = makeFoldbackCurve(4.2); fold.oversample = '4x';
+  var drive = ctx.createWaveShaper(); drive.curve = makeDistortionCurve(55); drive.oversample = '4x';
+  synthKick(ctx, now, { freq:54, freqEnd:20, decay:0.9, punch:2.4, wave:'triangle', chain:[fold, drive], sub:0.55, vol:1.05 }, bus);
+  var nBuf = makeNoiseBuffer(ctx, 0.02);
+  var noise = ctx.createBufferSource(); noise.buffer = nBuf;
+  var nFilt = ctx.createBiquadFilter(); nFilt.type = 'highpass'; nFilt.frequency.value = 900;
+  var nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.55, now); nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+  noise.connect(nFilt); nFilt.connect(nGain); nGain.connect(bus);
+  noise.start(now); noise.stop(now + 0.025);
+}
+
+// 3. Subwoofer Kick — synthKick core through a low-shelf lift + a long pure subPulse underneath
+function synth_SubwooferKick(ctx, now){
+  var bus = getMasterBus(ctx);
+  var shelf = ctx.createBiquadFilter(); shelf.type = 'lowshelf'; shelf.frequency.value = 65; shelf.gain.value = 10;
+  synthKick(ctx, now, { freq:32, freqEnd:18, decay:1.05, punch:1.4, chain:[shelf], sub:0.6, vol:1.1 }, bus);
+  // Pure sustaining sub underneath — the felt floor-shake that outlasts the transient
+  subPulse(ctx, now, 27, 0.6, 1.3, bus);
+}
+
+// 4. Oil Can Kick — synthKick core through resonant bandpass → hard waveshaper → LP (pure metal, no sub)
+function synth_OilCanKick(ctx, now){
+  var bus = getMasterBus(ctx);
+  var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 124; bp.Q.value = 9;
+  var ws = ctx.createWaveShaper(); ws.curve = makeDistortionCurve(220); ws.oversample = '4x';
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+  synthKick(ctx, now, { freq:62, freqEnd:37, decay:0.55, punch:4.2, wave:'sawtooth', chain:[bp, ws, lp], vol:1.1 }, bus);
+}
+
+// 5. Trap 808 Slide — synthKick core with a LINEAR pitch slide (the key trap texture) + sub octave
+function synth_Trap808Slide(ctx, now){
+  var bus = getMasterBus(ctx);
+  synthKick(ctx, now, { freq:46, freqEnd:14, decay:1.0, punch:2.2, dist:0.15, sub:0.7, rampType:'linear', vol:1.0 }, bus);
+}
+
+// 6. Techno Hard Kick — square-wave synthKick core through a closing LP sweep + 5ms noise click
+function synth_TechnoHardKick(ctx, now){
+  var bus = getMasterBus(ctx);
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 5;
+  lp.frequency.setValueAtTime(4000, now);
+  lp.frequency.exponentialRampToValueAtTime(60, now + 0.17);
+  synthKick(ctx, now, { freq:55, freqEnd:27, decay:0.34, punch:6, wave:'square', chain:[lp], vol:0.95 }, bus);
+  var nBuf = makeNoiseBuffer(ctx, 0.005);
+  var noise = ctx.createBufferSource(); noise.buffer = nBuf;
+  var nLP = ctx.createBiquadFilter(); nLP.type = 'lowpass'; nLP.frequency.value = 3000;
+  var nG = ctx.createGain(); nG.gain.setValueAtTime(1.0, now); nG.gain.exponentialRampToValueAtTime(0.001, now + 0.005);
+  noise.connect(nLP); nLP.connect(nG); nG.connect(bus);
+  noise.start(now); noise.stop(now + 0.01);
+}
+
+// 7. Double Kick — two staggered synthKick hits (flam) through a shared waveshaper + pure subPulse tail
+function synth_DoubleKick(ctx, now){
+  var bus = getMasterBus(ctx);
+  var ws1 = ctx.createWaveShaper(); ws1.curve = makeDistortionCurve(240); ws1.oversample = '4x';
+  synthKick(ctx, now, { freq:66, freqEnd:36, decay:0.28, punch:4, chain:[ws1], vol:1.05 }, bus);
+  var ws2 = ctx.createWaveShaper(); ws2.curve = makeDistortionCurve(240); ws2.oversample = '4x';
+  synthKick(ctx, now + 0.022, { freq:69, freqEnd:38, decay:0.22, punch:4, chain:[ws2], vol:0.8 }, bus);
+  subPulse(ctx, now, 33, 0.5, 0.45, bus);
+}
+
+// 8. Reggaeton Dembow — triangle synthKick core through notch → chest-weight peak boost → waveshaper
+function synth_ReggaetonDembow(ctx, now){
+  var bus = getMasterBus(ctx);
+  var notch = ctx.createBiquadFilter(); notch.type = 'notch'; notch.frequency.value = 800; notch.Q.value = 3;
+  var peak = ctx.createBiquadFilter(); peak.type = 'peaking'; peak.frequency.value = 200; peak.gain.value = 9; peak.Q.value = 1.5;
+  var ws = ctx.createWaveShaper(); ws.curve = makeDistortionCurve(150); ws.oversample = '2x';
+  synthKick(ctx, now, { freq:70, freqEnd:45, decay:0.5, punch:3.8, wave:'triangle', chain:[notch, peak, ws], vol:1.05 }, bus);
+}
+
+// 9. Hardstyle Kick — synthKick core with an upward pitch blip inserted before the crash,
+//    foldback crunch, bright noise screech, and a feedback-delay room tail
+function synth_HardstyleKick(ctx, now){
+  var bus = getMasterBus(ctx);
+  var fold = ctx.createWaveShaper(); fold.curve = makeFoldbackCurve(6); fold.oversample = '4x';
+  var core = synthKick(ctx, now, { freq:52, freqEnd:21, decay:0.6, punch:0, chain:[fold], vol:1.1 }, bus);
+  // Insert the upward blip BEFORE the crash — an extra automation point added on top of the
+  // core's own scheduled ramp; the existing exponential drop to freqEnd now starts from here.
+  core.osc.frequency.linearRampToValueAtTime(286, now + 0.008);
+  var nBuf = makeNoiseBuffer(ctx, 0.012);
+  var noise = ctx.createBufferSource(); noise.buffer = nBuf;
+  var nHP = ctx.createBiquadFilter(); nHP.type = 'highpass'; nHP.frequency.value = 2500;
+  var nG = ctx.createGain(); nG.gain.setValueAtTime(0.6, now); nG.gain.exponentialRampToValueAtTime(0.001, now + 0.012);
+  noise.connect(nHP); nHP.connect(nG); nG.connect(bus);
+  noise.start(now); noise.stop(now + 0.015);
+  var delay = ctx.createDelay(0.12); delay.delayTime.value = 0.035;
+  var fbGain = ctx.createGain(); fbGain.gain.value = 0.32;
+  var tailG = ctx.createGain(); tailG.gain.setValueAtTime(0.45, now); tailG.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+  core.gain.connect(delay); delay.connect(fbGain); fbGain.connect(delay); delay.connect(tailG); tailG.connect(bus);
+}
+
+// 10. Jazz Kick — gentle synthKick transient through a high-shelf cut + noise body (beater + skin)
+function synth_JazzKick(ctx, now){
+  var bus = getMasterBus(ctx);
+  var hs = ctx.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 2000; hs.gain.value = -8;
+  synthKick(ctx, now, { freq:80, freqEnd:68, decay:0.4, punch:1, chain:[hs], vol:0.75 }, bus);
+  var nBuf = makeNoiseBuffer(ctx, 0.4);
+  var noise = ctx.createBufferSource(); noise.buffer = nBuf;
+  var nFilt = ctx.createBiquadFilter(); nFilt.type = 'bandpass'; nFilt.frequency.value = 180; nFilt.Q.value = 0.7;
+  var nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.55, now); nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+  noise.connect(nFilt); nFilt.connect(nGain); nGain.connect(bus);
+  noise.start(now); noise.stop(now + 0.25);
+}
+
+// 11. Clapback 808 Cannon — synthKick({freq:120, freqEnd:30, decay:0.8, punch:2, dist:0, sub:1}) + subPulse(40, 0.6)
+function synth_ClapbackCanon(ctx, now){
+  var bus = getMasterBus(ctx);
+  synthKick(ctx, now, { freq:120, freqEnd:30, decay:0.8, punch:2, dist:0, sub:1, vol:1.05 }, bus);
+  subPulse(ctx, now, 40, 0.6, 0.9, bus);
+}
+
+// 12. Car Audio Bass Test — subPulse(50, 0.9) + subPulse(45, 0.9): two parallel pure sines,
+//     zero-attack ramp, flat sustain at max volume, then a slow fade. No pitch envelope, no distortion.
+function synth_CarAudioBassTest(ctx, now){
+  var bus = getMasterBus(ctx);
+  subPulse(ctx, now, 50, 0.9, 1.8, bus);
+  subPulse(ctx, now, 45, 0.9, 1.8, bus);
+}
+
+// 13. D&B Sub Drop — synthKick core (sine sweep) through a closing LP + FM zap burst + deep sustained subPulse
+function synth_DnBSubDrop(ctx, now){
+  var bus = getMasterBus(ctx);
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2;
+  lp.frequency.setValueAtTime(3200, now);
+  lp.frequency.exponentialRampToValueAtTime(70, now + 0.45);
+  synthKick(ctx, now, { freq:42, freqEnd:23, decay:1.3, punch:4, chain:[lp], vol:1.0 }, bus);
+  // FM zap burst at the very start — the impact texture, sharing the same closing LP
+  var fmMod = ctx.createOscillator(); fmMod.type = 'sine';
+  fmMod.frequency.setValueAtTime(168, now);
+  fmMod.frequency.exponentialRampToValueAtTime(50, now + 0.15);
+  var fmDepth = ctx.createGain();
+  fmDepth.gain.setValueAtTime(378, now);
+  fmDepth.gain.exponentialRampToValueAtTime(0.01, now + 0.12); // never ramp exponentially to literal 0 — it throws and silently kills the sound
+  var fmCarrier = ctx.createOscillator(); fmCarrier.type = 'sine'; fmCarrier.frequency.setValueAtTime(105, now);
+  var fmG = ctx.createGain();
+  fmG.gain.setValueAtTime(0.6, now); fmG.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+  fmMod.connect(fmDepth); fmDepth.connect(fmCarrier.frequency);
+  fmCarrier.connect(fmG); fmG.connect(lp);
+  fmMod.start(now); fmMod.stop(now + 0.18);
+  fmCarrier.start(now); fmCarrier.stop(now + 0.2);
+  // Deep sustained sub — pure cone weight that outlasts the sweep
+  subPulse(ctx, now, 21, 0.95, 1.6, bus, { sustainRatio:0.55 });
+}
+
+// 14. Latin Sudro Kick — triangle synthKick core through an allpass chain (drum-shell resonance)
+function synth_LatinSudroKick(ctx, now){
+  var bus = getMasterBus(ctx);
+  var ap1 = ctx.createBiquadFilter(); ap1.type = 'allpass'; ap1.frequency.value = 174; ap1.Q.value = 5;
+  var ap2 = ctx.createBiquadFilter(); ap2.type = 'allpass'; ap2.frequency.value = 290; ap2.Q.value = 4;
+  var ws = ctx.createWaveShaper(); ws.curve = makeDistortionCurve(130); ws.oversample = '2x';
+  synthKick(ctx, now, { freq:58, freqEnd:41, decay:0.45, punch:3.5, wave:'triangle', chain:[ap1, ap2, ws], vol:1.05 }, bus);
+}
+
+// 15. Lo-Fi Kick — synthKick core through a 4-bit bitcrusher + lo-fi LP + soft vinyl crackle burst
+function synth_LoFiKick(ctx, now){
+  var bus = getMasterBus(ctx);
+  var crush = ctx.createWaveShaper(); crush.curve = makeBitcrushCurve(4);
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3500; lp.Q.value = 0.5;
+  synthKick(ctx, now, { freq:72, freqEnd:50, decay:0.38, punch:2, chain:[crush, lp], vol:0.95 }, bus);
+  var nBuf = makeNoiseBuffer(ctx, 0.04);
+  var nd = nBuf.getChannelData(0); for(var i=0;i<nd.length;i++) nd[i] *= 0.15;
+  var noise = ctx.createBufferSource(); noise.buffer = nBuf;
+  var nG = ctx.createGain(); nG.gain.value = 0.4;
+  noise.connect(nG); nG.connect(bus);
+  noise.start(now); noise.stop(now + 0.04);
+}
+
+// 16. Reese Sub Cannon — three detuned sawtooth synthKick layers (Reese chorus) → LP → distortion + a synthKick anchor
+function synth_ReeseSubCannon(ctx, now){
+  var bus = getMasterBus(ctx);
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300; lp.Q.value = 2;
+  var ws = ctx.createWaveShaper(); ws.curve = makeDistortionCurve(250); ws.oversample = '4x';
+  var outG = ctx.createGain(); outG.gain.setValueAtTime(0.95, now); outG.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+  [-8, 0, 8].forEach(function(detune){
+    var o = ctx.createOscillator(); o.type = 'sawtooth'; o.detune.value = detune;
+    o.frequency.setValueAtTime(96, now);
+    o.frequency.exponentialRampToValueAtTime(28, now + 0.9);
+    var g = ctx.createGain(); g.gain.setValueAtTime(0.4, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+    o.connect(g); g.connect(lp);
+    o.start(now); o.stop(now + 0.95);
+  });
+  lp.connect(ws); ws.connect(outG); outG.connect(bus);
+  // Anchor kick beneath the Reese chord — punch, not just wobble
+  synthKick(ctx, now, { freq:32, freqEnd:16, decay:0.4, punch:2, vol:0.9 }, bus);
+}
+
+// 17. Halfstep Roller — synthKick core through a Chebyshev T3 waveshaper (smooth tube harmonics) + HP,
+//     with a rolling subPulse held at peak for that "rolling" sustain rather than an instant decay
+function synth_HalfstepRoller(ctx, now){
+  var bus = getMasterBus(ctx);
+  var cheb = ctx.createWaveShaper(); cheb.curve = makeChebyshevCurve(3); cheb.oversample = '4x';
+  var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 200;
+  synthKick(ctx, now, { freq:44, freqEnd:40, decay:0.85, punch:3, chain:[cheb, hp], vol:0.8 }, bus);
+  subPulse(ctx, now, 22, 0.88, 1.05, bus, { sustainRatio:0.55 });
+}
+
+// 18. Hardcore Stomper — square synthKick core through ring modulation → brutal clipper → LP
+function synth_HardcoreStomper(ctx, now){
+  var bus = getMasterBus(ctx);
+  var ringGain = ctx.createGain(); ringGain.gain.value = 0; // value supplied entirely by the ring oscillator below
+  var ring = ctx.createOscillator(); ring.type = 'sine'; ring.frequency.value = 75;
+  ring.connect(ringGain.gain); // ring-modulation technique
+  var clip = ctx.createWaveShaper(); clip.curve = makeDistortionCurve(420); clip.oversample = '4x';
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+  synthKick(ctx, now, { freq:50, freqEnd:20, decay:0.45, punch:5, wave:'square', chain:[ringGain, clip, lp], vol:0.85 }, bus);
+  ring.start(now); ring.stop(now + 0.5);
+}
+
+// 19. Kulintang Gong Bass — noise-mallet exciter → inharmonic resonator bank (gong partials) + pure subPulse fundamental
+function synth_KulintangGongBass(ctx, now){
+  var bus = getMasterBus(ctx);
+  var f = 90, d = 0.95;
+  var nBuf = makeNoiseBuffer(ctx, 0.008);
+  var noise = ctx.createBufferSource(); noise.buffer = nBuf;
+  var nG = ctx.createGain(); nG.gain.setValueAtTime(1.0, now); nG.gain.exponentialRampToValueAtTime(0.001, now + 0.008);
+  var partials = [1, 2.76, 5.4, 8.93];
+  var gains = [0.95, 0.62, 0.36, 0.16];
+  var decays = [d, d*0.8, d*0.55, d*0.35];
+  partials.forEach(function(ratio, idx){
+    var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f*ratio; bp.Q.value = 60;
+    var g = ctx.createGain(); g.gain.setValueAtTime(gains[idx], now); g.gain.exponentialRampToValueAtTime(0.001, now + decays[idx]);
+    noise.connect(bp); bp.connect(g); g.connect(bus);
+  });
+  noise.connect(nG); nG.connect(bus);
+  noise.start(now); noise.stop(now + 0.01);
+  // Pure fundamental body — the standardized sustaining sine instead of an ad-hoc decay
+  subPulse(ctx, now, f, 0.55, d, bus, { sustainRatio:0.35 });
+}
+
+// 20. Reverse Impact — pitch+volume swell (the mirror image of synthKick's drop) building into a
+//     synthKick landing hit. Classic "reverse kick" transition FX: tension rises, then lands hard.
+function synth_ReverseImpact(ctx, now){
+  var bus = getMasterBus(ctx);
+  var riseDur = 0.6;
+  // Swelling sine — starts near silence, rises in both pitch AND volume (reverse of a normal kick's drop)
+  var osc = ctx.createOscillator(); osc.type = 'sine';
+  osc.frequency.setValueAtTime(28, now);
+  osc.frequency.exponentialRampToValueAtTime(75, now + riseDur);
+  var gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0008, now); // never start an exponential ramp from literal 0 — it throws
+  gain.gain.exponentialRampToValueAtTime(1.0, now + riseDur);
+  osc.connect(gain); gain.connect(bus);
+  osc.start(now); osc.stop(now + riseDur + 0.02);
+  // Rising noise riser underneath — the classic "reverse cymbal" sweep texture
+  var nBuf = makeNoiseBuffer(ctx, riseDur);
+  var noise = ctx.createBufferSource(); noise.buffer = nBuf;
+  var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
+  bp.frequency.setValueAtTime(200, now);
+  bp.frequency.exponentialRampToValueAtTime(5000, now + riseDur);
+  var nGain = ctx.createGain();
+  nGain.gain.setValueAtTime(0.0008, now);
+  nGain.gain.exponentialRampToValueAtTime(0.5, now + riseDur);
+  noise.connect(bp); bp.connect(nGain); nGain.connect(bus);
+  noise.start(now); noise.stop(now + riseDur + 0.02);
+  // Landing impact — a standard synthKick hit right as the swell peaks, plus felt sub weight
+  synthKick(ctx, now + riseDur, { freq:58, freqEnd:24, decay:0.4, punch:4, dist:0.12, sub:0.75, vol:1.05 }, bus);
+  subPulse(ctx, now + riseDur, 32, 0.7, 0.55, bus);
+}
+
+// 21. Pressure Impact — exponential pitch envelope settling around 50Hz + a 4ms broadband transient
+//     (the physical "knock") + a fixed, pronounced 45-80Hz sub-beat + a 2-5kHz attack-click band for
+//     cut-through clarity + light saturation. Perceived loudness here comes from covering the full
+//     spectrum (impulse, presence, sub) and adding harmonic content via saturation — not from raw
+//     gain — plus the shared master bus's glue compression/limiter, so it reads as a physical
+//     pressure hit rather than just a loud tone.
+function synth_PressureImpact(ctx, now){
+  var bus = getMasterBus(ctx);
+  // Body — exponential pitch envelope around 50Hz, with light saturation for harmonic weight
+  synthKick(ctx, now, { freq:50, freqEnd:30, decay:0.42, punch:2.4, dist:0.15, vol:1.1 }, bus);
+  // Sub-beat — fixed, pronounced low pulse in the 45-80Hz felt-pressure range (no pitch envelope)
+  subPulse(ctx, now, 58, 0.95, 0.5, bus, { attack:0.002, sustainRatio:0.5 });
+  // 1-5ms transient — the physical "knock": a near-instant broadband impulse
+  var tBuf = makeNoiseBuffer(ctx, 0.004);
+  var tNoise = ctx.createBufferSource(); tNoise.buffer = tBuf;
+  var tGain = ctx.createGain();
+  tGain.gain.setValueAtTime(1.0, now);
+  tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.004);
+  tNoise.connect(tGain); tGain.connect(bus);
+  tNoise.start(now); tNoise.stop(now + 0.006);
+  // 2-5kHz attack band — a short filtered burst that gives the click clarity/cut on small speakers
+  var aBuf = makeNoiseBuffer(ctx, 0.02);
+  var aNoise = ctx.createBufferSource(); aNoise.buffer = aBuf;
+  var aBP = ctx.createBiquadFilter(); aBP.type = 'bandpass'; aBP.frequency.value = 3500; aBP.Q.value = 1.4;
+  var aGain = ctx.createGain();
+  aGain.gain.setValueAtTime(0.5, now);
+  aGain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+  aNoise.connect(aBP); aBP.connect(aGain); aGain.connect(bus);
+  aNoise.start(now); aNoise.stop(now + 0.025);
+}
+
+// ═══════════════════════════════════════════════
+// DISPATCH ROUTER — maps each pad to its unique synth
+// ═══════════════════════════════════════════════
+var kickSynthMap = {
+  '808 Sub Kick':        synth_808SubKick,
+  'Phonk Kick':          synth_PhonkKick,
+  'Subwoofer Kick':      synth_SubwooferKick,
+  'Oil Can Kick':        synth_OilCanKick,
+  'Trap 808 Slide':      synth_Trap808Slide,
+  'Techno Hard Kick':    synth_TechnoHardKick,
+  'Double Kick':         synth_DoubleKick,
+  'Reggaeton Dembow':    synth_ReggaetonDembow,
+  'Hardstyle Kick':      synth_HardstyleKick,
+  'Jazz Kick':           synth_JazzKick,
+  'Clapback 808 Cannon': synth_ClapbackCanon,
+  'Car Audio Bass Test': synth_CarAudioBassTest,
+  'D&B Sub Drop':        synth_DnBSubDrop,
+  'Latin Sudro Kick':    synth_LatinSudroKick,
+  'Lo-Fi Kick':          synth_LoFiKick,
+  'Reese Sub Cannon':    synth_ReeseSubCannon,
+  'Halfstep Roller':     synth_HalfstepRoller,
+  'Hardcore Stomper':    synth_HardcoreStomper,
+  'Kulintang Gong Bass': synth_KulintangGongBass,
+  'Reverse Impact':      synth_ReverseImpact,
+  'Pressure Impact':     synth_PressureImpact,
+};
+
+function triggerKick(params){
+  var ctx = getAudioCtx();
+  var now = ctx.currentTime;
+  var fn = kickSynthMap[params.name];
+  if(fn){ fn(ctx, now); } else {
+    // Fallback for any unlisted kick — still goes through the master bus and the standardized primitive
+    synthKick(ctx, now, { freq: params.freq||60, freqEnd:(params.freq||60)*0.5, decay: params.decay||0.5, punch:2 }, getMasterBus(ctx));
+  }
+  animKickViz();
+}
+
+function animKickViz(){
+  var viz = document.getElementById('kickViz');
+  var dawViz = document.getElementById('dawViz');
+  viz.style.width='100%';
+  if(dawViz) dawViz.style.width='100%';
+  setTimeout(function(){ viz.style.width='0%'; if(dawViz) dawViz.style.width='0%'; }, 200);
+}
+
+// Build pad grid
+(function buildPads(){
+  var grid = document.getElementById('bassKickGrid');
+  bassKicks.forEach(function(k, i){
+    var btn = document.createElement('button');
+    btn.className = 'drum-pad';
+    btn.innerHTML = '<span class="pad-icon">'+k.icon+'</span><span class="pad-label">'+k.name+'</span>';
+    btn.style.borderColor = k.color+'44';
+    btn.addEventListener('mousedown', function(){
+      triggerKick(k);
+      btn.classList.add('hit');
+      btn.style.borderColor = k.color;
+      btn.style.boxShadow = '0 0 18px '+k.color+'88';
+      setTimeout(function(){ btn.classList.remove('hit'); btn.style.borderColor=k.color+'44'; btn.style.boxShadow=''; }, 200);
+      // Add to prompt
+      if(!selectedDrums.includes(k.name)) selectedDrums.push(k.name);
+      renderPrompt();
+    });
+    // Keyboard shortcut label (1-9 for first 9)
+    if(i<9){
+      var kbdSpan = document.createElement('span');
+      kbdSpan.style.cssText='font-size:9px;color:'+k.color+';opacity:0.6;position:absolute;top:6px;right:8px;';
+      kbdSpan.textContent = (i+1);
+      btn.style.position='relative';
+      btn.appendChild(kbdSpan);
+    }
+    grid.appendChild(btn);
+  });
+})();
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e){
+  var idx = parseInt(e.key) - 1;
+  if(idx>=0 && idx<9 && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA'){
+    triggerKick(bassKicks[idx]);
+    var pads = document.querySelectorAll('.drum-pad');
+    if(pads[idx]){
+      pads[idx].classList.add('hit');
+      pads[idx].style.borderColor = bassKicks[idx].color;
+      setTimeout(function(){ pads[idx].classList.remove('hit'); pads[idx].style.borderColor=bassKicks[idx].color+'44'; }, 200);
+    }
+    if(!selectedDrums.includes(bassKicks[idx].name)) selectedDrums.push(bassKicks[idx].name);
+    renderPrompt();
+  }
+});
+
+// ═══════════════════════════════════════════════
+// DRUM SAMPLER — re-pitch any of the 21 kicks across a mini keyboard
+// ═══════════════════════════════════════════════
+var SAMPLER_BUFFER_SECONDS = 4.0; // long enough to capture every kick's full tail at unity pitch
+var samplerSourceName = bassKicks[0].name;
+var samplerBuffer = null;
+var samplerRenderPromise = null;
+
+// Two rows, matching the requested layout: upper row = higher octave, lower row = lower octave.
+// 'A' / 'a' sits at semitone offset 0 — i.e. the source's original, completely unpitched sound.
+var samplerUpperRow = [['a',0,'C4'],['s',2,'D4'],['d',4,'E4'],['f',5,'F4'],['g',7,'G4'],['h',9,'A4'],['j',11,'B4']];
+var samplerLowerRow = [['z',-12,'C3'],['x',-10,'D3'],['c',-8,'E3'],['v',-7,'F3'],['b',-5,'G3'],['n',-3,'A3'],['m',-1,'B3']];
+var samplerKeyLookup = {};
+samplerUpperRow.concat(samplerLowerRow).forEach(function(row){ samplerKeyLookup[row[0]] = row[1]; });
+var samplerKeysHeld = {};
+
+function buildSamplerSourceSelect(){
+  var sel = document.getElementById('samplerSourceSelect');
+  sel.innerHTML = '';
+  bassKicks.forEach(function(k){
+    var opt = document.createElement('option');
+    opt.value = k.name;
+    opt.textContent = k.icon+' '+k.name;
+    if(k.name===samplerSourceName) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function makeSamplerKeyBtn(row){
+  var keyChar = row[0], semis = row[1], label = row[2];
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'sampler-key';
+  btn.dataset.key = keyChar;
+  btn.innerHTML = '<span class="sk-letter">'+keyChar.toUpperCase()+'</span><span class="sk-note">'+label+(semis===0?' • orig':'')+'</span>';
+  btn.addEventListener('mousedown', function(){ playSamplerNote(semis, btn); });
+  btn.addEventListener('touchstart', function(e){ e.preventDefault(); playSamplerNote(semis, btn); }, { passive:false });
+  return btn;
+}
+
+function buildSamplerKeys(){
+  var upperWrap = document.getElementById('samplerRowUpper');
+  var lowerWrap = document.getElementById('samplerRowLower');
+  upperWrap.innerHTML = ''; lowerWrap.innerHTML = '';
+  samplerUpperRow.forEach(function(row){ upperWrap.appendChild(makeSamplerKeyBtn(row)); });
+  samplerLowerRow.forEach(function(row){ lowerWrap.appendChild(makeSamplerKeyBtn(row)); });
+}
+
+function setSamplerSource(name){
+  samplerSourceName = name;
+  samplerBuffer = null;
+  samplerRenderPromise = null;
+  document.getElementById('samplerStatus').textContent = 'Source set — press a key to render & play';
+}
+
+function getSamplerBuffer(){
+  if(samplerBuffer) return Promise.resolve(samplerBuffer);
+  if(samplerRenderPromise) return samplerRenderPromise;
+  var fn = kickSynthMap[samplerSourceName];
+  if(!fn) return Promise.reject(new Error('No sampler source selected'));
+  document.getElementById('samplerStatus').textContent = '⏳ Rendering source…';
+  var sampleRate = 44100;
+  var offCtx = new OfflineAudioContext(2, Math.ceil(SAMPLER_BUFFER_SECONDS*sampleRate), sampleRate);
+  fn(offCtx, 0);
+  samplerRenderPromise = offCtx.startRendering().then(function(buf){
+    samplerBuffer = buf;
+    samplerRenderPromise = null;
+    document.getElementById('samplerStatus').textContent = '✅ Ready — '+samplerSourceName;
+    return buf;
+  }).catch(function(e){
+    samplerRenderPromise = null;
+    document.getElementById('samplerStatus').textContent = '⚠️ Render failed';
+    throw e;
+  });
+  return samplerRenderPromise;
+}
+
+function flashSamplerViz(){
+  var viz = document.getElementById('samplerViz');
+  if(!viz) return;
+  viz.style.width = '100%';
+  setTimeout(function(){ viz.style.width = '0%'; }, 150);
+}
+
+function playSamplerNote(semis, keyEl){
+  getSamplerBuffer().then(function(buf){
+    var ctx = getAudioCtx();
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = Math.pow(2, semis/12); // higher key -> faster playback -> higher pitch
+    var g = ctx.createGain();
+    g.gain.value = 1.0;
+    src.connect(g);
+    g.connect(getMasterBus(ctx));
+    src.start();
+    flashSamplerViz();
+    if(keyEl){
+      keyEl.classList.add('active-key');
+      setTimeout(function(){ keyEl.classList.remove('active-key'); }, 140);
+    }
+    samplerLastPitch = semis;
+    var rowDef = samplerUpperRow.concat(samplerLowerRow).find(function(r){ return r[1]===semis; });
+    var lbl = document.getElementById('samplerSendPitchLabel');
+    if(lbl && rowDef) lbl.textContent = rowDef[2]+(semis===0?' • orig':'');
+    if(rowDef) captureRecordedNote(semis, rowDef[2]);
+  }).catch(function(e){ console.error('Sampler playback failed:', e); });
+}
+
+// ─────────────────────────────────────────────────────────────
+// SAMPLER → SEQUENCER ("transform it to a DAW"): the sampler was
+// previously a dead end — you could play a re-pitched kick live,
+// but it never reached the pattern/export pipeline. This takes
+// whichever key was last pressed (source sound + pitch) and adds
+// it to the step sequencer as a real track: same color-coded row,
+// same mute/solo/step grid, and it's included in PLAY, the MIDI
+// export, the WAV stems, and the mixdown — the sampler now feeds
+// the DAW instead of being a separate toy next to it.
+// ─────────────────────────────────────────────────────────────
+var samplerLastPitch = 0;
+function sendSamplerToSequencer(){
+  if(seqTracks.length>=12){ alert('12 tracks is plenty for one pattern — remove one first.'); return; }
+  var track = makeSeqTrack(samplerSourceName, samplerLastPitch);
+  track.steps[0] = true; // new tracks start silent otherwise — give it one active hit so it's audible immediately
+  seqTracks.push(track);
+  seqTracks.forEach(function(t){ t.solo = false; }); // a leftover solo elsewhere would silently mute this new track
+  renderSeqGrid();
+  document.getElementById('samplerStatus').textContent = '🎙️ Sent to sequencer — scroll down to the Step Sequencer card';
+  var seqCard = document.getElementById('seqGridWrap');
+  if(seqCard) seqCard.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+document.addEventListener('keydown', function(e){
+  if(document.activeElement && ['INPUT','TEXTAREA','SELECT'].indexOf(document.activeElement.tagName)!==-1) return;
+  var k = e.key.toLowerCase();
+  if(samplerKeyLookup.hasOwnProperty(k) && !samplerKeysHeld[k]){
+    samplerKeysHeld[k] = true;
+    var btn = document.querySelector('.sampler-key[data-key="'+k+'"]');
+    playSamplerNote(samplerKeyLookup[k], btn);
+  }
+});
+document.addEventListener('keyup', function(e){
+  var k = e.key.toLowerCase();
+  if(samplerKeysHeld[k]) samplerKeysHeld[k] = false;
+});
+
+// ─────────────────────────────────────────────────────────────
+// SAMPLER RECORDING — play a whole pattern live across the keys,
+// in real time, and turn the performance into real tracks.
+//
+// Every key hit while armed is captured as { source, semis, t }
+// where t is seconds since the recording started (using the
+// AudioContext clock, so it stays sample-accurate and stays in
+// sync with the Step Sequencer's own clock if it's running).
+// "Add to Drum Studio" quantizes each hit to the nearest 16th-note
+// step at the current BPM, groups hits by pitch (one seqTrack per
+// pitch used, same as the single send-to-sequencer button), and
+// merges them into the existing seqTracks — so a melodic/rhythmic
+// performance becomes a normal, editable part of the pattern.
+// ─────────────────────────────────────────────────────────────
+var samplerRecording = false;
+var samplerRecStartTime = 0;
+var samplerRecNotes = []; // { source, semis, t, label }
+
+function toggleSamplerRecording(){
+  if(samplerRecording) stopSamplerRecording();
+  else startSamplerRecording();
+}
+
+function startSamplerRecording(){
+  var ctx = getAudioCtx();
+  samplerRecording = true;
+  samplerRecStartTime = ctx.currentTime;
+  samplerRecNotes = [];
+  document.getElementById('samplerRecBtn').classList.add('recording');
+  document.getElementById('samplerRecBtn').textContent = '⏹ STOP';
+  var hint = seqPlaying ? ' — playing along with the sequencer, recording is synced to its clock' : ' — tip: start the Step Sequencer first to play along to the beat';
+  document.getElementById('samplerRecStatus').textContent = '🔴 Recording' + hint;
+  renderRecTimeline();
+}
+
+function stopSamplerRecording(){
+  samplerRecording = false;
+  document.getElementById('samplerRecBtn').classList.remove('recording');
+  document.getElementById('samplerRecBtn').textContent = '⏺ RECORD';
+  document.getElementById('samplerRecStatus').textContent = samplerRecNotes.length
+    ? samplerRecNotes.length+' note'+(samplerRecNotes.length!==1?'s':'')+' captured'
+    : 'Not recording';
+  updateRecButtonsVisibility();
+}
+
+function captureRecordedNote(semis, label){
+  if(!samplerRecording) return;
+  var ctx = getAudioCtx();
+  samplerRecNotes.push({ source: samplerSourceName, semis: semis, t: ctx.currentTime - samplerRecStartTime, label: label });
+  document.getElementById('samplerRecStatus').textContent = '🔴 Recording — '+samplerRecNotes.length+' note'+(samplerRecNotes.length!==1?'s':'')+' so far';
+  renderRecTimeline();
+}
+
+function renderRecTimeline(){
+  var wrap = document.getElementById('samplerRecTimeline');
+  if(samplerRecNotes.length===0 && !samplerRecording){ wrap.style.display = 'none'; return; }
+  wrap.style.display = 'flex';
+  wrap.innerHTML = '';
+  samplerRecNotes.forEach(function(note){
+    var chip = document.createElement('span');
+    chip.className = 'sampler-rec-note-chip';
+    chip.textContent = note.label+' @ '+note.t.toFixed(2)+'s';
+    wrap.appendChild(chip);
+  });
+}
+
+function undoLastRecordedNote(){
+  samplerRecNotes.pop();
+  renderRecTimeline();
+  document.getElementById('samplerRecStatus').textContent = samplerRecNotes.length+' note'+(samplerRecNotes.length!==1?'s':'')+' captured';
+  updateRecButtonsVisibility();
+}
+
+function clearSamplerRecording(){
+  samplerRecNotes = [];
+  renderRecTimeline();
+  document.getElementById('samplerRecStatus').textContent = 'Not recording';
+  updateRecButtonsVisibility();
+}
+
+function updateRecButtonsVisibility(){
+  var has = samplerRecNotes.length>0;
+  document.getElementById('samplerRecUndoBtn').style.display = has ? '' : 'none';
+  document.getElementById('samplerRecClearBtn').style.display = has ? '' : 'none';
+  document.getElementById('samplerRecAddBtn').style.display = has ? '' : 'none';
+}
+
+// Quantizes the live recording onto the 16th-note grid and merges it into
+// the Step Sequencer as one track per distinct pitch played.
+function addRecordingToDrumStudio(){
+  if(samplerRecording) stopSamplerRecording();
+  if(samplerRecNotes.length===0){ alert('Record something first — press ⏺ RECORD, play a few keys, then try again.'); return; }
+
+  var stepDur = (60/currentBPM)/4; // seconds per 16th note, matches the sequencer grid
+  // Group by source sound only — NOT by pitch. A melody played on one drum sound
+  // uses many different pitches, and grouping by pitch used to spawn a separate
+  // one-hit track per note (quickly hitting the 12-track cap and dropping most of
+  // the melody). One track per sound, with each note's pitch stored per-step,
+  // keeps the whole melody together and audible.
+  var bySound = {};
+  samplerRecNotes.forEach(function(note){
+    if(!bySound[note.source]) bySound[note.source] = { source: note.source, hits: [] };
+    var stepIdx = Math.round(note.t / stepDur);
+    bySound[note.source].hits.push({ stepIdx: stepIdx, semis: note.semis });
+  });
+
+  var maxStep = 0;
+  Object.keys(bySound).forEach(function(key){
+    bySound[key].hits.forEach(function(h){ if(h.stepIdx>maxStep) maxStep = h.stepIdx; });
+  });
+  // Grow the pattern length (in whole bars) so every recorded hit fits, rather
+  // than silently dropping notes that were played past the current bar count.
+  var neededSteps = maxStep+1;
+  if(seqStepsCount < neededSteps){
+    var grownLength = neededSteps<=16 ? 16 : (neededSteps<=32 ? 32 : 64);
+    setSeqLength(grownLength);
+  }
+
+  var addedTracks = 0, skippedTracks = 0, droppedNotes = 0;
+  Object.keys(bySound).forEach(function(key){
+    if(seqTracks.length>=12){ skippedTracks++; return; } // same ceiling as the single SEND TO SEQUENCER button
+    var group = bySound[key];
+    var track = makeSeqTrack(group.source, 0);
+    group.hits.forEach(function(h){
+      if(h.stepIdx>=0 && h.stepIdx<seqStepsCount){
+        // Two notes landing on the exact same 16th-note step can't both play in a
+        // monophonic step row — last one wins. Rare unless notes were played faster
+        // than a 16th note apart, but flag it so it's not a silent mystery.
+        if(track.steps[h.stepIdx]) droppedNotes++;
+        track.steps[h.stepIdx] = true;
+        track.stepPitches[h.stepIdx] = h.semis;
+      }
+    });
+    seqTracks.push(track);
+    addedTracks++;
+  });
+
+  // Defensive: if some other track was left soloed from earlier testing, every
+  // newly-added track (and everything else) would be silently muted on playback.
+  // Recording a pattern and adding it should always be audible, so clear solo here.
+  if(addedTracks>0) seqTracks.forEach(function(t){ t.solo = false; });
+  renderSeqGrid();
+  clearSamplerRecording();
+  var msg = '🎙️ Added '+addedTracks+' recorded track'+(addedTracks!==1?'s':'')+' to the Step Sequencer';
+  if(skippedTracks>0) msg += ' (skipped '+skippedTracks+' — 12 track limit reached, remove one and add again if needed)';
+  if(droppedNotes>0) msg += ' ('+droppedNotes+' note'+(droppedNotes!==1?'s':'')+' overlapped the same step and got merged — play slightly slower for full resolution)';
+  document.getElementById('samplerStatus').textContent = msg;
+  var seqCard = document.getElementById('seqGridWrap');
+  if(seqCard) seqCard.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+// ═══════════════════════════════════════════════
+// DRUM STUDIO — STEP SEQUENCER ENGINE
+// ═══════════════════════════════════════════════
+var seqTracks = [];          // {sound, steps:[64 bool], muted, solo}
+var seqStepsCount = 16;      // 16 / 32 / 64 (always 16th-note resolution, so this = bars*16)
+var seqSwingPct = 0;         // 0-60
+var seqHumanizeOn = true;    // tiny per-hit timing/pitch variance — see seqScheduleStep
+var seqPlaying = false;
+var seqStepCounter = 0;
+var seqNextStepTime = 0.0;
+var seqSchedulerTimer = null;
+var seqNotesInQueue = [];    // {step, time} for the visual playhead
+var seqLookaheadMs = 25;
+var seqScheduleAheadSec = 0.12;
+
+function makeSeqTrack(soundName, pitchSemis){
+  // stepPitches lets a single track carry a different pitch per step (needed for
+  // melodies recorded with one drum/sample across many keys) — null means "use
+  // the track's base pitch" for that step, so existing single-pitch tracks still work.
+  return { sound: soundName, steps: new Array(64).fill(false), muted:false, solo:false, pitch: pitchSemis||0, stepPitches: new Array(64).fill(null) };
+}
+
+function effectiveStepPitch(track, stepIdx){
+  var p = track.stepPitches && track.stepPitches[stepIdx];
+  return (p!=null) ? p : track.pitch;
+}
+
+function pickNextDefaultSound(){
+  var used = seqTracks.map(function(t){ return t.sound; });
+  var found = bassKicks.find(function(k){ return used.indexOf(k.name)===-1; });
+  return found ? found.name : bassKicks[seqTracks.length % bassKicks.length].name;
+}
+
+function addSeqTrack(soundName){
+  if(seqTracks.length>=12){ alert('12 tracks is plenty for one pattern — remove one first.'); return; }
+  seqTracks.push(makeSeqTrack(soundName || pickNextDefaultSound()));
+  renderSeqGrid();
+}
+
+function removeSeqTrack(idx){
+  seqTracks.splice(idx,1);
+  renderSeqGrid();
+}
+
+function clearSeqPattern(){
+  seqTracks.forEach(function(t){ t.steps = new Array(64).fill(false); });
+  renderSeqGrid();
+}
+
+function setSeqStep(arr, indices){
+  indices.forEach(function(i){ arr[i]=true; });
+  return arr;
+}
+
+function loadDemoPattern(){
+  seqTracks = [
+    Object.assign(makeSeqTrack('808 Sub Kick'),     { steps: setSeqStep(new Array(64).fill(false), [0,8]) }),
+    Object.assign(makeSeqTrack('D&B Sub Drop'),      { steps: setSeqStep(new Array(64).fill(false), [10]) }),
+    Object.assign(makeSeqTrack('Techno Hard Kick'),  { steps: setSeqStep(new Array(64).fill(false), [4,12]) }),
+    Object.assign(makeSeqTrack('Halfstep Roller'),   { steps: setSeqStep(new Array(64).fill(false), [2,6,9,14]) })
+  ];
+  seqStepsCount = 16;
+  document.querySelectorAll('.seq-length-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelector('.seq-length-btn').classList.add('active');
+  renderSeqGrid();
+}
+
+function setSeqLength(n, btn){
+  seqStepsCount = n;
+  document.querySelectorAll('.seq-length-btn').forEach(function(b){ b.classList.remove('active'); });
+  if(btn) btn.classList.add('active');
+  renderSeqGrid();
+}
+
+function updateSeqSwing(val){
+  seqSwingPct = parseInt(val);
+  document.getElementById('seqSwingVal').textContent = seqSwingPct+'%';
+}
+
+function hasAnyActiveStep(){
+  return seqTracks.some(function(t){ return t.steps.slice(0,seqStepsCount).some(Boolean); });
+}
+
+function renderSeqGrid(){
+  var wrap = document.getElementById('seqGridWrap');
+  wrap.innerHTML = '';
+
+  if(seqTracks.length===0){
+    wrap.innerHTML = '<div class="seq-empty-msg">No tracks yet — hit <strong style="color:#007AFF;">+ ADD TRACK</strong> or load the 🎲 DEMO pattern.</div>';
+  } else {
+    // Header row (step numbers)
+    var header = document.createElement('div'); header.className = 'seq-row seq-header-row';
+    var headLabel = document.createElement('div'); headLabel.className = 'seq-track-head seq-head-label'; headLabel.textContent = 'STEP →';
+    header.appendChild(headLabel);
+    var headSteps = document.createElement('div'); headSteps.className = 'seq-steps';
+    for(var s=0; s<seqStepsCount; s++){
+      var numCell = document.createElement('div');
+      numCell.className = 'seq-step-num'+(s%4===0?' beat':'')+(s%16===0?' bar':'');
+      numCell.textContent = (s%16)+1;
+      headSteps.appendChild(numCell);
+    }
+    header.appendChild(headSteps);
+    wrap.appendChild(header);
+
+    seqTracks.forEach(function(track, ti){
+      var row = document.createElement('div'); row.className = 'seq-row';
+      var head = document.createElement('div'); head.className = 'seq-track-head';
+
+      var kickDef = bassKicks.find(function(k){ return k.name===track.sound; });
+      var dot = document.createElement('span'); dot.className = 'seq-color-dot';
+      dot.style.background = kickDef ? kickDef.color : '#007AFF';
+      dot.style.color = kickDef ? kickDef.color : '#007AFF';
+      head.appendChild(dot);
+
+      if(track.pitch){
+        var pitchBadge = document.createElement('span');
+        pitchBadge.title = 'Sampler pitch offset';
+        pitchBadge.style.cssText = 'font-size:9px;font-weight:800;color:#5856D6;background:rgba(88,86,214,0.15);border:1px solid #5856D6;border-radius:6px;padding:1px 5px;margin-right:4px;white-space:nowrap;';
+        pitchBadge.textContent = (track.pitch>0?'+':'')+track.pitch+'st';
+        head.appendChild(pitchBadge);
+      }
+
+      var select = document.createElement('select'); select.className = 'seq-sound-select';
+      bassKicks.forEach(function(k){
+        var opt = document.createElement('option'); opt.value = k.name; opt.textContent = k.icon+' '+k.name;
+        if(k.name===track.sound) opt.selected = true;
+        select.appendChild(opt);
+      });
+      select.addEventListener('change', function(){
+        track.sound = select.value;
+        var kd = bassKicks.find(function(k){ return k.name===track.sound; });
+        dot.style.background = kd ? kd.color : '#007AFF';
+        dot.style.color = kd ? kd.color : '#007AFF';
+        // re-color active step cells in this row
+        rowStepCells.forEach(function(cell, si){
+          if(track.steps[si]) cell.style.background = kd ? kd.color : '#007AFF';
+        });
+      });
+      head.appendChild(select);
+
+      var muteBtn = document.createElement('button'); muteBtn.className = 'seq-mini-btn seq-mute'; muteBtn.textContent = 'M'; muteBtn.title = 'Mute track';
+      muteBtn.addEventListener('click', function(){ track.muted = !track.muted; muteBtn.classList.toggle('active', track.muted); });
+      head.appendChild(muteBtn);
+
+      var soloBtn = document.createElement('button'); soloBtn.className = 'seq-mini-btn seq-solo'; soloBtn.textContent = 'S'; soloBtn.title = 'Solo track';
+      soloBtn.addEventListener('click', function(){ track.solo = !track.solo; soloBtn.classList.toggle('active', track.solo); });
+      head.appendChild(soloBtn);
+
+      var previewBtn = document.createElement('button'); previewBtn.className = 'seq-mini-btn'; previewBtn.textContent = '▶'; previewBtn.title = 'Preview sound';
+      previewBtn.addEventListener('click', function(){
+        if(track.pitch){ playPitchedTrackNote(track, getAudioCtx().currentTime); }
+        else { var fn = kickSynthMap[track.sound]; var ctx = getAudioCtx(); if(fn) fn(ctx, ctx.currentTime); }
+        animKickViz();
+      });
+      head.appendChild(previewBtn);
+
+      var removeBtn = document.createElement('button'); removeBtn.className = 'seq-mini-btn seq-remove'; removeBtn.textContent = '✕'; removeBtn.title = 'Remove track';
+      removeBtn.addEventListener('click', function(){ removeSeqTrack(ti); });
+      head.appendChild(removeBtn);
+
+      row.appendChild(head);
+
+      var stepsWrap = document.createElement('div'); stepsWrap.className = 'seq-steps';
+      var rowStepCells = [];
+      for(var st=0; st<seqStepsCount; st++){
+        (function(stepIdx){
+          var cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'seq-step'+(stepIdx%4===0?' beat':'')+(stepIdx%16===0?' bar':'')+(track.steps[stepIdx]?' active':'');
+          cell.dataset.step = stepIdx;
+          var kd2 = bassKicks.find(function(k){ return k.name===track.sound; });
+          if(track.steps[stepIdx]) cell.style.background = kd2 ? kd2.color : '#007AFF';
+          var stepPitch0 = effectiveStepPitch(track, stepIdx);
+          if(track.steps[stepIdx] && stepPitch0) cell.title = (stepPitch0>0?'+':'')+stepPitch0+'st';
+          cell.addEventListener('click', function(){
+            track.steps[stepIdx] = !track.steps[stepIdx];
+            cell.classList.toggle('active', track.steps[stepIdx]);
+            var kd3 = bassKicks.find(function(k){ return k.name===track.sound; });
+            var stepPitch = effectiveStepPitch(track, stepIdx);
+            if(track.steps[stepIdx]){
+              cell.style.background = kd3 ? kd3.color : '#007AFF';
+              cell.title = stepPitch ? (stepPitch>0?'+':'')+stepPitch+'st' : '';
+              if(stepPitch){ playPitchedTrackNoteAt(track.sound, stepPitch, getAudioCtx().currentTime); }
+              else { var fn = kickSynthMap[track.sound]; var ctx = getAudioCtx(); if(fn) fn(ctx, ctx.currentTime); }
+            } else {
+              cell.style.background = '';
+              cell.title = '';
+            }
+          });
+          stepsWrap.appendChild(cell);
+          rowStepCells.push(cell);
+        })(st);
+      }
+      row.appendChild(stepsWrap);
+      wrap.appendChild(row);
+    });
+  }
+
+  document.getElementById('seqTrackCount').textContent = seqTracks.length+' track'+(seqTracks.length!==1?'s':'');
+  document.getElementById('seqBarCount').textContent = (seqStepsCount/16)+' bar'+(seqStepsCount/16!==1?'s':'');
+}
+
+function getStepDuration(stepIdx){
+  var base = (60.0/currentBPM)/4; // 16th note
+  if(seqSwingPct<=0) return base;
+  var frac = seqSwingPct/100;
+  return stepIdx%2===0 ? base*(1-frac*0.5) : base*(1+frac*0.5);
+}
+
+function seqScheduleStep(stepIdx, time){
+  seqNotesInQueue.push({ step: stepIdx, time: time });
+  var anySolo = seqTracks.some(function(t){ return t.solo; });
+  var voicesFired = 0;
+  seqTracks.forEach(function(track){
+    if(voicesFired>=MAX_VOICES_PER_STEP) return; // safety ceiling — see MAX_VOICES_PER_STEP note above
+    if(track.muted) return;
+    if(anySolo && !track.solo) return;
+    if(!track.steps[stepIdx]) return;
+    try{
+      // Humanize: tiny random timing push/pull (±4ms) and, for pitched notes, a
+      // hair of pitch variance (±0.12 semitones) — real playing is never perfectly
+      // quantized or perfectly identical hit-to-hit, and that micro-variance is a
+      // big part of what separates "real" from "sequenced/robotic".
+      var hitTime = time + (seqHumanizeOn ? (Math.random()*0.008-0.004) : 0);
+      var stepPitch = effectiveStepPitch(track, stepIdx);
+      if(stepPitch){
+        var pitchJitter = seqHumanizeOn ? (Math.random()*0.24-0.12) : 0;
+        playPitchedTrackNoteAt(track.sound, stepPitch + pitchJitter, hitTime);
+      } else {
+        var fn = kickSynthMap[track.sound];
+        if(fn) fn(getAudioCtx(), hitTime);
+      }
+      voicesFired++;
+    } catch(e){ console.warn('Voice skipped (synth error):', track.sound, e); }
+  });
+}
+
+// Plays a given source sound re-pitched by `pitch` semitones at an exact
+// AudioContext time. This is the low-level primitive — both single-pitch
+// tracks (track.pitch) and per-step melody pitches (track.stepPitches) route
+// through this so a recorded melody on one drum sound plays back correctly.
+function playPitchedTrackNoteAt(soundName, pitch, time){
+  renderTrackSourceBuffer(soundName).then(function(buf){
+    var ctx = getAudioCtx();
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = Math.pow(2, pitch/12);
+    var g = ctx.createGain(); g.gain.value = 1.0;
+    src.connect(g); g.connect(getMasterBus(ctx));
+    src.start(time);
+  }).catch(function(e){ console.warn('Pitched voice failed:', e); });
+}
+
+// Back-compat wrapper for call sites that only know about a track's base pitch
+// (track preview button, step-toggle preview) rather than a specific step.
+function playPitchedTrackNote(track, time){
+  playPitchedTrackNoteAt(track.sound, track.pitch, time);
+}
+
+// Small render cache keyed by source sound name, shared between the live sampler
+// keyboard and the sequencer's pitched tracks — avoids re-rendering the same
+// source over and over.
+var trackSourceBufferCache = {};
+function renderTrackSourceBuffer(soundName){
+  if(soundName===samplerSourceName && samplerBuffer) return Promise.resolve(samplerBuffer);
+  if(trackSourceBufferCache[soundName]) return Promise.resolve(trackSourceBufferCache[soundName]);
+  var fn = kickSynthMap[soundName];
+  if(!fn) return Promise.reject(new Error('No source for '+soundName));
+  var sampleRate = 44100;
+  var offCtx = new OfflineAudioContext(2, Math.ceil(SAMPLER_BUFFER_SECONDS*sampleRate), sampleRate);
+  fn(offCtx, 0);
+  return offCtx.startRendering().then(function(buf){
+    trackSourceBufferCache[soundName] = buf;
+    return buf;
+  });
+}
+
+function seqSchedulerLoop(){
+  var ctx = getAudioCtx();
+  while(seqNextStepTime < ctx.currentTime + seqScheduleAheadSec){
+    var stepIdx = seqStepCounter % seqStepsCount;
+    seqScheduleStep(stepIdx, seqNextStepTime);
+    seqNextStepTime += getStepDuration(stepIdx);
+    seqStepCounter++;
+  }
+  if(seqPlaying) seqSchedulerTimer = setTimeout(seqSchedulerLoop, seqLookaheadMs);
+}
+
+function seqDrawLoop(){
+  if(!seqPlaying) return;
+  var ctx = getAudioCtx();
+  var now = ctx.currentTime;
+  var lastStep = null;
+  while(seqNotesInQueue.length && seqNotesInQueue[0].time < now){
+    lastStep = seqNotesInQueue[0].step;
+    seqNotesInQueue.shift();
+  }
+  if(lastStep!==null) highlightSeqStep(lastStep);
+  requestAnimationFrame(seqDrawLoop);
+}
+
+function highlightSeqStep(stepIdx){
+  document.querySelectorAll('.seq-step.playhead').forEach(function(el){ el.classList.remove('playhead'); });
+  document.querySelectorAll('.seq-step[data-step="'+stepIdx+'"]').forEach(function(el){ el.classList.add('playhead'); });
+  var viz = document.getElementById('dawViz');
+  if(viz){ viz.style.width='100%'; setTimeout(function(){ viz.style.width='0%'; }, 90); }
+}
+
+function toggleSeqPlay(){
+  if(!seqPlaying) startSeq(); else stopSeq();
+}
+
+function startSeq(){
+  if(seqTracks.length===0){ alert('Add at least one track first!'); return; }
+  var ctx = getAudioCtx();
+  seqPlaying = true;
+  seqStepCounter = 0;
+  seqNotesInQueue = [];
+  seqNextStepTime = ctx.currentTime + 0.05;
+  document.getElementById('seqPlayBtn').classList.add('active');
+  seqSchedulerLoop();
+  requestAnimationFrame(seqDrawLoop);
+  startAudioWatchdog();
+}
+
+function stopSeq(){
+  seqPlaying = false;
+  clearTimeout(seqSchedulerTimer);
+  seqNotesInQueue = [];
+  document.getElementById('seqPlayBtn').classList.remove('active');
+  document.querySelectorAll('.seq-step.playhead').forEach(function(el){ el.classList.remove('playhead'); });
+  stopAudioWatchdog();
+}
+
+// ═══════════════════════════════════════════════
+// EXPORT — MIDI / WAV STEMS / MIXDOWN / ZIP
+// ═══════════════════════════════════════════════
+function sanitizeFileName(name){
+  return name.replace(/[^a-z0-9]+/gi,'_').replace(/^_+|_+$/g,'').toLowerCase();
+}
+
+function triggerDownloadBlob(blob, filename){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+
+function buildReadme(){
+  return 'D&B STUDIO — Pattern Export\n\n'+
+    'BPM: '+currentBPM+'\n'+
+    'Steps: '+seqStepsCount+' ('+(seqStepsCount/16)+' bar(s) of straight 16th notes, swing '+seqSwingPct+'%)\n\n'+
+    'FILES\n'+
+    '- dnb_pattern_*.mid   Drag into any DAW as a MIDI clip (sits on channel 10 / drum channel). Each track maps to its own note starting at C1 (note 36) — remap to your own samples, or use purely for timing/groove reference.\n'+
+    '- dnb_mixdown_*.wav   Full pattern bounced once through, with the exact synthesised kick sounds from D&B Studio.\n'+
+    '- stems/*.wav         Each track bounced on its own (same exact sounds) so you can drop them on individual channels.\n\n'+
+    'Made with D&B Studio by Masterwave AI.';
+}
+
+function buildMidiFile(){
+  var PPQ = 480;
+  var ticksPerStep = PPQ/4; // 16th note
+  var microPerQuarter = Math.round(60000000/currentBPM);
+  var noteGate = Math.max(10, Math.round(ticksPerStep*0.5));
+  var events = [];
+
+  seqTracks.forEach(function(track, ti){
+    var note = Math.min(96, 36+ti);
+    for(var s=0; s<seqStepsCount; s++){
+      if(track.steps[s]){
+        var tick = s*ticksPerStep;
+        events.push({ tick: tick, type:'on', note: note, vel: 100 });
+        events.push({ tick: tick+noteGate, type:'off', note: note, vel: 0 });
+      }
+    }
+  });
+  events.sort(function(a,b){ return a.tick-b.tick || (a.type==='off' ? -1 : 1); });
+
+  var trackBytes = [];
+  function pushVarLen(value){
+    var buffer = value & 0x7F;
+    var list = [buffer];
+    value = value >> 7;
+    while(value > 0){
+      buffer = (value & 0x7F) | 0x80;
+      list.unshift(buffer);
+      value = value >> 7;
+    }
+    list.forEach(function(b){ trackBytes.push(b); });
+  }
+  function pushBytes(arr){ arr.forEach(function(b){ trackBytes.push(b); }); }
+  function stringToBytes(str){ var b=[]; for(var i=0;i<str.length;i++) b.push(str.charCodeAt(i)); return b; }
+
+  pushVarLen(0);
+  pushBytes([0xFF,0x51,0x03,(microPerQuarter>>16)&0xFF,(microPerQuarter>>8)&0xFF,microPerQuarter&0xFF]); // tempo
+  pushVarLen(0);
+  pushBytes([0xFF,0x58,0x04,4,2,24,8]); // time sig 4/4
+  pushVarLen(0);
+  var nameBytes = stringToBytes('DnB Pattern');
+  pushBytes([0xFF,0x03,nameBytes.length].concat(nameBytes)); // track name
+
+  var lastTick = 0;
+  events.forEach(function(ev){
+    var delta = ev.tick - lastTick; lastTick = ev.tick;
+    pushVarLen(delta);
+    if(ev.type==='on') pushBytes([0x99, ev.note, ev.vel]);
+    else pushBytes([0x89, ev.note, ev.vel]);
+  });
+  pushVarLen(0);
+  pushBytes([0xFF,0x2F,0x00]); // end of track
+
+  var header = [0x4D,0x54,0x68,0x64, 0,0,0,6, 0,0, 0,1, (PPQ>>8)&0xFF, PPQ&0xFF];
+  var trackLen = trackBytes.length;
+  var trackHeader = [0x4D,0x54,0x72,0x6B, (trackLen>>>24)&0xFF,(trackLen>>>16)&0xFF,(trackLen>>>8)&0xFF, trackLen&0xFF];
+  return new Uint8Array(header.concat(trackHeader).concat(trackBytes));
+}
+
+function renderPatternOffline(filterTrackIndex){
+  var stepDurationSec = (60/currentBPM)/4;
+  var totalSec = seqStepsCount*stepDurationSec + 1.6; // tail for decay
+  var sampleRate = 44100;
+  var offCtx = new OfflineAudioContext(2, Math.ceil(totalSec*sampleRate), sampleRate);
+  var anySolo = seqTracks.some(function(t){ return t.solo; });
+
+  var pitchedSourcePromises = [];
+  seqTracks.forEach(function(track, ti){
+    if(filterTrackIndex!=null && ti!==filterTrackIndex) return;
+    if(filterTrackIndex==null){
+      if(track.muted) return;
+      if(anySolo && !track.solo) return;
+    }
+    var trackHasPitches = track.pitch || (track.stepPitches && track.stepPitches.some(function(p){ return p!=null; }));
+    if(trackHasPitches){
+      // Pitched (sampler-derived) track: render its source once at unity pitch,
+      // then schedule re-pitched buffer-source playback at each active step
+      // (per-step pitch for recorded melodies, or the track's single pitch
+      // otherwise) inside this same offline context — keeps exports identical
+      // to what PLAY and the live sampler keys actually sound like.
+      pitchedSourcePromises.push(renderTrackSourceBuffer(track.sound).then(function(buf){
+        for(var s=0; s<seqStepsCount; s++){
+          if(!track.steps[s]) continue;
+          var src = offCtx.createBufferSource();
+          src.buffer = buf;
+          src.playbackRate.value = Math.pow(2, effectiveStepPitch(track, s)/12);
+          var g = offCtx.createGain(); g.gain.value = 1.0;
+          src.connect(g); g.connect(getMasterBus(offCtx));
+          src.start(s*stepDurationSec);
+        }
+      }));
+      return;
+    }
+    var fn = kickSynthMap[track.sound];
+    if(!fn) return;
+    for(var s=0; s<seqStepsCount; s++){
+      if(track.steps[s]) fn(offCtx, s*stepDurationSec);
+    }
+  });
+  return Promise.all(pitchedSourcePromises).then(function(){
+    return offCtx.startRendering();
+  });
+}
+
+function exportMixdownWAV(){
+  if(!hasAnyActiveStep()){ alert('Pattern is empty — click some steps first!'); return; }
+  renderPatternOffline(null).then(function(buf){
+    triggerDownloadBlob(new Blob([audioBufferToWav(buf)],{type:'audio/wav'}), 'dnb_mixdown_'+currentBPM+'bpm.wav');
+  }).catch(function(e){ alert('Export failed: '+e.message); });
+}
+
+function exportMIDIFile(){
+  if(!hasAnyActiveStep()){ alert('Pattern is empty — click some steps first!'); return; }
+  var bytes = buildMidiFile();
+  triggerDownloadBlob(new Blob([bytes],{type:'audio/midi'}), 'dnb_pattern_'+currentBPM+'bpm.mid');
+}
+
+function exportStems(){
+  if(!hasAnyActiveStep()){ alert('Pattern is empty — click some steps first!'); return; }
+  var jobs = seqTracks.map(function(track, ti){
+    if(!track.steps.slice(0,seqStepsCount).some(Boolean)) return null;
+    return renderPatternOffline(ti).then(function(buf){
+      return { name: sanitizeFileName(track.sound)+'_'+(ti+1)+'.wav', wav: audioBufferToWav(buf) };
+    });
+  }).filter(Boolean);
+
+  Promise.all(jobs).then(function(files){
+    if(files.length===0){ alert('No active tracks to export.'); return; }
+    if(typeof JSZip !== 'undefined'){
+      var zip = new JSZip();
+      files.forEach(function(f){ zip.file(f.name, f.wav); });
+      zip.generateAsync({type:'blob'}).then(function(blob){
+        triggerDownloadBlob(blob, 'dnb_stems_'+currentBPM+'bpm.zip');
+      });
+    } else {
+      files.forEach(function(f, i){
+        setTimeout(function(){ triggerDownloadBlob(new Blob([f.wav],{type:'audio/wav'}), f.name); }, i*350);
+      });
+    }
+  }).catch(function(e){ alert('Export failed: '+e.message); });
+}
+
+function exportProjectZip(){
+  if(!hasAnyActiveStep()){ alert('Pattern is empty — click some steps first!'); return; }
+  var midiBytes = buildMidiFile();
+
+  renderPatternOffline(null).then(function(mixBuf){
+    var mixWav = audioBufferToWav(mixBuf);
+    var stemJobs = seqTracks.map(function(track, ti){
+      if(!track.steps.slice(0,seqStepsCount).some(Boolean)) return null;
+      return renderPatternOffline(ti).then(function(buf){
+        return { name: 'stems/'+sanitizeFileName(track.sound)+'_'+(ti+1)+'.wav', wav: audioBufferToWav(buf) };
+      });
+    }).filter(Boolean);
+
+    Promise.all(stemJobs).then(function(stemFiles){
+      if(typeof JSZip === 'undefined'){
+        triggerDownloadBlob(new Blob([midiBytes],{type:'audio/midi'}), 'dnb_pattern_'+currentBPM+'bpm.mid');
+        setTimeout(function(){
+          triggerDownloadBlob(new Blob([mixWav],{type:'audio/wav'}), 'dnb_mixdown_'+currentBPM+'bpm.wav');
+        }, 350);
+        alert('ZIP packaging needs an internet connection (for JSZip). Downloaded the MIDI file + mixdown WAV separately instead — use 🗂️ WAV STEMS later once you\'re online for individual track files.');
+        return;
+      }
+      var zip = new JSZip();
+      zip.file('dnb_pattern_'+currentBPM+'bpm.mid', midiBytes);
+      zip.file('dnb_mixdown_'+currentBPM+'bpm.wav', mixWav);
+      stemFiles.forEach(function(f){ zip.file(f.name, f.wav); });
+      zip.file('README.txt', buildReadme());
+      zip.generateAsync({type:'blob'}).then(function(blob){
+        triggerDownloadBlob(blob, 'dnb_export_'+currentBPM+'bpm.zip');
+      });
+    });
+  }).catch(function(e){ alert('Export failed: '+e.message); });
+}
+
+function audioBufferToWav(buffer){
+  var numCh = buffer.numberOfChannels;
+  var sampleRate = buffer.sampleRate;
+  var format = 1; // PCM
+  var bitDepth = 16;
+  var bytesPerSample = bitDepth/8;
+  var blockAlign = numCh * bytesPerSample;
+  var byteRate = sampleRate * blockAlign;
+  var dataLen = buffer.length * blockAlign;
+  var ab = new ArrayBuffer(44 + dataLen);
+  var dv = new DataView(ab);
+  function str(offset, s){ for(var i=0;i<s.length;i++) dv.setUint8(offset+i,s.charCodeAt(i)); }
+  str(0,'RIFF'); dv.setUint32(4,36+dataLen,true);
+  str(8,'WAVE'); str(12,'fmt '); dv.setUint32(16,16,true);
+  dv.setUint16(20,format,true); dv.setUint16(22,numCh,true);
+  dv.setUint32(24,sampleRate,true); dv.setUint32(28,byteRate,true);
+  dv.setUint16(32,blockAlign,true); dv.setUint16(34,bitDepth,true);
+  str(36,'data'); dv.setUint32(40,dataLen,true);
+  var offset=44;
+  for(var i=0;i<buffer.length;i++){
+    for(var ch=0;ch<numCh;ch++){
+      var s = Math.max(-1,Math.min(1,buffer.getChannelData(ch)[i]));
+      dv.setInt16(offset, s<0?s*0x8000:s*0x7FFF, true);
+      offset+=2;
+    }
+  }
+  return ab;
+}
+
+// Init prompt + sequencer
+renderPrompt();
+updateBassProfile();
+loadDemoPattern();
+document.getElementById('seqBpmRef').textContent = currentBPM;
+buildSamplerSourceSelect();
+buildSamplerKeys();
+</script>
+</body>
+</html>
